@@ -2,7 +2,9 @@
 
 | Fiche | Livrable | Statut |
 | :--- | :--- | :--- |
-| e3-5 Micro-interactions | [`app/style.css`](../../app/style.css) : (1) élévation des cartes au survol/focus, (2) apparition décalée des cartes, (3) feedback de clic `.pris` 300 ms, (4) squelettes de chargement, + fiche en `<dialog>` qui apparaît ; durées ≤ 200–350 ms ; `prefers-reduced-motion` coupe tout | ✅ |
+| 1 Le mouvement utile | [`1-le-mouvement-utile/`](1-le-mouvement-utile) | ✅ |
+| 2 Dans votre projet | [`app/style.css`](../../app/style.css) + partie « Micro-interactions » du [README](../../README.md) | ✅ |
+| 3 Les suggestions au clavier | [`3-les-suggestions-au-clavier/`](3-les-suggestions-au-clavier) | ✅ |
 | e3-6 Autocomplétion (avancé) | [`combobox-accessible.html`](combobox-accessible.html) | ✅ testé : « lau » → Lausanne / Lauterbrunnen, ↓ + Entrée, Échap |
 | s13-av1 Combobox WAI-ARIA | même fichier (`role="combobox"`, `aria-expanded`, `aria-activedescendant`, `role="listbox"/"option"`, `aria-selected`) | ✅ |
 | s13-av2 View Transitions | [`view-transitions.html`](view-transitions.html) | ✅ (repli sans animation si non supporté) |
