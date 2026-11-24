@@ -194,8 +194,7 @@ main {
   /* s13 : micro-interaction 1 — élévation */
   transition: transform var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe);
   /* s13 : micro-interaction 2 — apparition */
-  animation: apparition 350ms var(--courbe) backwards; /* backwards : ne bloque pas le transform du survol après la fin */
-  animation-delay: calc(var(--i, 0) * 40ms);
+  
 }
 .carte:hover,
 .carte:focus-within {
@@ -230,13 +229,13 @@ main {
 /* Toute la carte est cliquable : le bouton étend sa zone */
 .carte__bouton::after { content: ""; position: absolute; inset: 0; }
 
-/* Squelettes pendant le chargement (micro-interaction 4) */
+/* Squelettes pendant le chargement */
 .squelette {
   height: 11rem;
   border: 1.5px dashed var(--c-doux);
   border-radius: var(--rayon);
   background: #ecece8;
-  animation: pulsation 0.9s ease-in-out alternate infinite;
+  
 }
 
 /* ---------- Boutons ---------- */
@@ -321,10 +320,6 @@ main {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: none; }
 }
-@keyframes pulsation {
-  from { opacity: 0.5; }
-  to   { opacity: 1; }
-}
 
 /* Règle d'or WCAG : on coupe le mouvement si la personne l'a demandé */
 @media (prefers-reduced-motion: reduce) {
@@ -332,4 +327,34 @@ main {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* display: flex sur .champ__erreur annulait l'attribut hidden */
+[hidden] { display: none !important; }
+
+/* ---------- s13, exercice 2 : trois micro-interactions ---------- */
+button, .puce, .bouton {
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+button:hover, .bouton:hover {
+  box-shadow: 0 0 0 4px #e6f7a1;
+}
+
+@keyframes apparaitre {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.carte {
+  animation: apparaitre 0.25s ease-out;
+}
+
+/* Les erreurs de ce formulaire sont sous chaque champ */
+.champ__erreur:not(:empty) {
+  animation: apparaitre 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button, .puce, .bouton { transition: none; }
+  .carte { animation: none; }
+  .champ__erreur:not(:empty) { animation: none; }
 }

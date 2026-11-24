@@ -40,5 +40,10 @@ J'aime *Fight Club* pour son histoire intense, son ambiance sombre et sa réflex
 2. **Recherche et cartes (s11–s12).** Outil : Claude. Le code de la fiche e3-4 construisait les cartes avec `innerHTML`. Anomalie : une fiche contenant `<` casserait la carte, et la s11 interdit `innerHTML`. Correction : `createElement` + `textContent` dans `afficherLieux`.
 3. **Débogage (s03 et s13).** Outil : Claude. Anomalies : dans la setlist, `e.target` visait le `<span>` survolé et pas la ligne `<li>`, d'où la correction en `e.target.closest("li")`. Le fichier de départ e3-6 était abîmé (des commandes collées après `</html>`) : la liste de villes et le JS cachés dedans ont été récupérés.
 
+## Micro-interactions
+- Les boutons changent de couleur en douceur au survol et au clic. Ils disent : « ceci se clique, je vous ai entendu ».
+- Les cartes apparaissent en fondu, au chargement et à chaque recherche. Elles disent : « la liste a changé ».
+- Les messages d'erreur du formulaire apparaissent en fondu. Ils disent : « regardez ici, il y a quelque chose à corriger ».
+
 ---
 _Environnement de travail local configuré avec succès dans Visual Studio Code._

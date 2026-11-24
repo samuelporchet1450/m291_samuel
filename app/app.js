@@ -24,10 +24,9 @@ const criteres = {
 function afficherLieux(liste) {
   conteneur.textContent = "";
 
-  liste.forEach(function (playlist, index) {
+  liste.forEach(function (playlist) {
     const carte = document.createElement("article");
     carte.className = "carte";
-    carte.style.setProperty("--i", index); // décalage de l'apparition
 
     const humeur = document.createElement("p");
     humeur.className = "carte__humeur";
