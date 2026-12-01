@@ -5,103 +5,147 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Red Line | Playlists par humeur</title>
   <meta name="description" content="Red Line : des playlists choisies selon ton humeur.">
-  <meta name="theme-color" content="#0a0a0c">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Red Line | Playlists par humeur">
   <meta property="og:description" content="Des playlists choisies selon ton humeur : nuit blanche, colère froide, mélancolie, euphorie, calme, nostalgie.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0c'/%3E%3Cg fill='%23ff2a40'%3E%3Crect x='6' y='14' width='4' height='12'/%3E%3Crect x='12' y='7' width='4' height='19'/%3E%3Crect x='18' y='11' width='4' height='15'/%3E%3Crect x='24' y='17' width='3' height='9'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0c0e'/%3E%3Crect x='7' y='14.5' width='18' height='3' rx='1.5' fill='%23de3a4a'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800;125,900&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Icônes Phosphor (poids régulier et plein) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <a class="skip-link" href="#t-sugg">Aller au contenu</a>
 
+  <!-- ============ NAVIGATION ============ -->
+  <header class="nav">
+    <a href="#/" class="nav__logo" aria-label="Red Line, accueil">
+      <span class="nav__mark" aria-hidden="true"></span>Red Line
+    </a>
+    <form class="search" role="search">
+      <label for="search-input" class="visually-hidden">Chercher une humeur, un titre ou un artiste</label>
+      <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+      <input id="search-input" type="search" placeholder="Humeur, titre, artiste" autocomplete="off">
+    </form>
+  </header>
+
   <!-- ============ ACCUEIL ============ -->
   <main id="view-home" class="view">
 
-    <header class="hero">
-      <form class="search" role="search">
-        <label for="search-input" class="visually-hidden">Chercher une humeur</label>
-        <input id="search-input" type="search" placeholder="MOOD" autocomplete="off">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="14" cy="10" r="6"/><path d="M9.5 14.5 4 20"/></svg>
-      </form>
+    <section class="hero" aria-labelledby="t-hero">
+      <div class="hero__text">
+        <h1 id="t-hero" class="hero__title">Une playlist pour chaque humeur.</h1>
+        <p class="hero__lead">Dis-nous comment tu te sens. Red Line choisit la musique qui va avec.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" id="hero-cta" href="#/playlist/red-line">Écouter la playlist</a>
+          <button class="btn btn--ghost" type="button" id="hero-moods">Choisir une humeur</button>
+        </div>
+      </div>
+      <a class="hero__media cover" id="hero-media" href="#/playlist/red-line">
+        <img id="hero-cover" src="" alt="" width="900" height="1100" fetchpriority="high">
+        <span class="hero__caption" id="hero-caption"></span>
+      </a>
+    </section>
 
-      <div class="hero__slides" id="hero-slides" aria-live="polite"></div>
+    <section class="moods" aria-labelledby="t-moods" data-reveal>
+      <h2 id="t-moods" class="section__title">Ton humeur</h2>
+      <div class="moods__list" id="mood-list" role="group" aria-labelledby="t-moods"></div>
+    </section>
 
-      <div class="dots" id="hero-dots" role="tablist" aria-label="Diapositives"></div>
-    </header>
-
-    <section class="section" aria-labelledby="t-sugg">
-      <h2 id="t-sugg" class="section__title" tabindex="-1">Suggestions</h2>
+    <section class="section" aria-labelledby="t-sugg" data-reveal>
+      <div class="section__head">
+        <h2 id="t-sugg" class="section__title" tabindex="-1">Pour toi</h2>
+        <p class="section__note" id="sugg-count" aria-live="polite"></p>
+      </div>
       <!-- Squelettes affichés pendant le chargement des JSON, remplacés par app.js -->
-      <ol class="sugg" id="sugg-list" aria-busy="true">
+      <ol class="tracklist" id="sugg-list" aria-busy="true">
+        <li class="skeleton" aria-hidden="true"></li>
         <li class="skeleton" aria-hidden="true"></li>
         <li class="skeleton" aria-hidden="true"></li>
         <li class="skeleton" aria-hidden="true"></li>
         <li class="skeleton" aria-hidden="true"></li>
       </ol>
-      <p class="empty" id="sugg-empty" hidden>Aucune humeur ne correspond. Essaie « calme », « colère » ou « nuit ».</p>
-      <div class="pager" id="sugg-pager" aria-label="Pages de suggestions"></div>
+      <p class="empty" id="sugg-empty" hidden>Aucun morceau ne correspond. Essaie « calme », « colère » ou « nuit ».</p>
+      <nav class="pager" id="sugg-pager" aria-label="Pages de la sélection"></nav>
     </section>
 
-    <section class="section" aria-labelledby="t-pop">
-      <h2 id="t-pop" class="section__title">Populaires</h2>
-
-      <h3 class="section__sub">Playlists</h3>
-      <ul class="grid" id="playlist-grid" aria-busy="true">
-        <li class="skeleton skeleton--card" aria-hidden="true"></li>
-        <li class="skeleton skeleton--card" aria-hidden="true"></li>
-        <li class="skeleton skeleton--card" aria-hidden="true"></li>
-      </ul>
-
-      <h3 class="section__sub">Artistes</h3>
-      <ul class="grid" id="artist-grid" aria-busy="true">
-        <li class="skeleton skeleton--card" aria-hidden="true"></li>
-        <li class="skeleton skeleton--card" aria-hidden="true"></li>
-        <li class="skeleton skeleton--card" aria-hidden="true"></li>
+    <section class="section" aria-labelledby="t-pop" data-reveal>
+      <h2 id="t-pop" class="section__title">Playlists</h2>
+      <ul class="bento" id="playlist-grid" aria-busy="true">
+        <li class="skeleton skeleton--cover" aria-hidden="true"></li>
+        <li class="skeleton skeleton--cover" aria-hidden="true"></li>
+        <li class="skeleton skeleton--cover" aria-hidden="true"></li>
       </ul>
     </section>
+
+    <section class="section" aria-labelledby="t-art" data-reveal>
+      <h2 id="t-art" class="section__title">Artistes</h2>
+      <ul class="rail" id="artist-grid" aria-busy="true">
+        <li class="skeleton skeleton--portrait" aria-hidden="true"></li>
+        <li class="skeleton skeleton--portrait" aria-hidden="true"></li>
+        <li class="skeleton skeleton--portrait" aria-hidden="true"></li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <span class="nav__logo"><span class="nav__mark" aria-hidden="true"></span>Red Line</span>
+      <span>Projet M291, CPNV. Photos provisoires (picsum.photos).</span>
+    </footer>
   </main>
 
   <!-- ============ PLAYLIST / ARTISTE ============ -->
   <main id="view-detail" class="view detail" hidden>
     <a href="#/" class="back">← Retour</a>
-    <h1 class="big-title" id="detail-title"></h1>
-    <p class="detail__desc" id="detail-desc"></p>
-    <div class="eq" id="detail-eq" aria-hidden="true"></div>
-    <ol class="tracks" id="detail-tracks"></ol>
-    <footer class="detail__foot">
-      <span id="detail-label">PLAYED ON REPEAT</span>
-      <span class="palette" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    </footer>
+
+    <div class="detail__head">
+      <div class="detail__cover cover">
+        <img id="detail-cover" src="" alt="" width="900" height="1100">
+      </div>
+      <div class="detail__info">
+        <p class="detail__label" id="detail-label"></p>
+        <h1 class="big-title" id="detail-title" tabindex="-1"></h1>
+        <p class="detail__desc" id="detail-desc"></p>
+        <p class="detail__meta" id="detail-meta"></p>
+        <div class="detail__actions">
+          <button class="btn btn--primary" type="button" id="detail-play"><i class="ph-fill ph-play" aria-hidden="true"></i>Lire</button>
+          <div class="eq" id="detail-eq" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <ol class="tracklist tracklist--detail" id="detail-tracks"></ol>
   </main>
 
   <!-- ============ LECTEUR ============ -->
   <aside class="player" id="player" aria-label="Lecteur" hidden>
-    <div class="player__top">
-      <p class="player__title" id="player-title">Titre - Artiste</p>
-      <div class="player__ctrl">
-        <button id="btn-prev" aria-label="Morceau précédent">
-          <svg viewBox="0 0 24 24"><path d="M12 6 4 12l8 6zM20 6l-8 6 8 6z"/></svg>
-        </button>
-        <button id="btn-play" class="play" aria-label="Pause">
-          <svg class="i-pause" viewBox="0 0 24 24"><path d="M8 6h3v12H8zM13 6h3v12h-3z"/></svg>
-          <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        </button>
-        <button id="btn-next" aria-label="Morceau suivant">
-          <svg viewBox="0 0 24 24"><path d="M4 6l8 6-8 6zM12 6l8 6-8 6z"/></svg>
-        </button>
+    <div class="player__inner">
+      <span class="player__cover cover"><img id="player-cover" src="" alt="" width="48" height="48"></span>
+      <div class="player__info">
+        <p class="player__title" id="player-title">Titre</p>
+        <p class="player__artist" id="player-artist">Artiste</p>
       </div>
-    </div>
-    <div class="progress" id="progress" role="slider" tabindex="0" aria-label="Position dans le morceau" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <div class="progress__fill" id="progress-fill"></div>
-      <div class="progress__knob" id="progress-knob"></div>
-    </div>
-    <div class="player__time">
-      <span id="time-cur">0:00</span>
-      <span id="time-tot">0:00</span>
+      <div class="player__ctrl">
+        <button id="btn-prev" aria-label="Morceau précédent"><i class="ph-fill ph-skip-back" aria-hidden="true"></i></button>
+        <button id="btn-play" class="play" aria-label="Pause">
+          <i class="ph-fill ph-pause i-pause" aria-hidden="true"></i>
+          <i class="ph-fill ph-play i-play" aria-hidden="true"></i>
+        </button>
+        <button id="btn-next" aria-label="Morceau suivant"><i class="ph-fill ph-skip-forward" aria-hidden="true"></i></button>
+      </div>
+      <div class="player__progress">
+        <span class="player__time" id="time-cur">0:00</span>
+        <div class="progress" id="progress" role="slider" tabindex="0" aria-label="Position dans le morceau" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress__fill" id="progress-fill"></div>
+          <div class="progress__knob" id="progress-knob"></div>
+        </div>
+        <span class="player__time" id="time-tot">0:00</span>
+      </div>
     </div>
   </aside>
 

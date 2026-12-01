@@ -5,6 +5,7 @@
     "humeur": "Nuit blanche",
     "description": "Autoroutes vides, feux arrière, basses qui traînent. Un mixtape pour les trajets de 2h du matin : soft rock ralenti sur pulse électronique.",
     "tags": ["nuit", "route", "insomnie", "calme"],
+    "image": "https://picsum.photos/seed/redline-autoroute-nuit/900/1100?grayscale",
     "ordre": 1,
     "miseEnAvant": true
   },
@@ -14,6 +15,7 @@
     "humeur": "Colère froide",
     "description": "Mâchoire serrée, pas rapides. Des guitares saturées qui ne crient jamais, juste assez pour évacuer.",
     "tags": ["colère", "rage", "tension", "énergie"],
+    "image": "https://picsum.photos/seed/redline-orage-ville/900/1100?grayscale",
     "ordre": 2,
     "miseEnAvant": false
   },
@@ -23,6 +25,7 @@
     "humeur": "Mélancolie",
     "description": "Pour les jours gris où l'on regarde la fenêtre plus que l'écran. Voix lointaines, pianos fatigués.",
     "tags": ["triste", "mélancolie", "pluie", "nostalgie"],
+    "image": "https://picsum.photos/seed/redline-pluie-fenetre/900/1100?grayscale",
     "ordre": 3,
     "miseEnAvant": false
   },
@@ -32,6 +35,7 @@
     "humeur": "Euphorie",
     "description": "Soleil au zénith, volume au maximum. Des refrains qu'on chante faux et fort.",
     "tags": ["joie", "euphorie", "fête", "énergie"],
+    "image": "https://picsum.photos/seed/redline-soleil-zenith/900/1100?grayscale",
     "ordre": 4,
     "miseEnAvant": false
   },
@@ -41,6 +45,7 @@
     "humeur": "Calme",
     "description": "Un bruit blanc qui a du cœur. Pour travailler, lire ou ne rien faire du tout.",
     "tags": ["calme", "focus", "détente", "travail"],
+    "image": "https://picsum.photos/seed/redline-chambre-calme/900/1100?grayscale",
     "ordre": 5,
     "miseEnAvant": false
   },
@@ -50,6 +55,7 @@
     "humeur": "Nostalgie",
     "description": "Cassettes retrouvées au fond d'un carton. Tout sonne un peu voilé, et c'est exactement ce qu'il faut.",
     "tags": ["nostalgie", "souvenir", "enfance", "mélancolie"],
+    "image": "https://picsum.photos/seed/redline-vieilles-cassettes/900/1100?grayscale",
     "ordre": 6,
     "miseEnAvant": false
   }

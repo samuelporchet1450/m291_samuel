@@ -10,13 +10,6 @@
 let ARTISTS = [];
 let PLAYLISTS = [];
 
-/* Slides du hero (les points en bas à droite) : texte d'interface, pas du contenu */
-const HERO_SLIDES = [
-  { lines: ["RED", "LINE"], sub: "Les playlists qui te correspondent à 100%" },
-  { lines: ["PICK", "A MOOD"], sub: "Tape une émotion dans MOOD, on s'occupe du reste" },
-  { lines: ["PLAY", "ON LOOP"], sub: "Red Line Session, la playlist la plus écoutée cette semaine", playlist: "red-line" }
-];
-
 async function loadData() {
   const get = async (file) => {
     const res = await fetch(file);
@@ -32,7 +25,7 @@ async function loadData() {
 
   const toTime = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 
-  ARTISTS = artistes.map((a) => ({ id: a.id, name: a.nom, genre: a.genre }));
+  ARTISTS = artistes.map((a) => ({ id: a.id, name: a.nom, genre: a.genre, image: a.image }));
 
   PLAYLISTS = playlists
     .sort((a, b) => a.ordre - b.ordre)
@@ -42,6 +35,8 @@ async function loadData() {
       mood: p.humeur,
       tags: p.tags,
       desc: p.description,
+      image: p.image,
+      featured: p.miseEnAvant,
       tracks: morceaux
         .filter((m) => m.playlistId === p.id)
         .map((m) => ({

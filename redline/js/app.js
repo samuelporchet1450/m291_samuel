@@ -1,6 +1,6 @@
 /* =========================================================
    RED LINE : logique de l'interface
-   - Accueil : hero (slides), suggestions paginées, grilles
+   - Accueil : haut de page, humeurs, sélection paginée, playlists, artistes
    - Détail : playlist ou artiste (#/playlist/id, #/artist/id)
    - Lecteur : lecture simulée (pas encore de fichiers audio)
    Les données viennent des fichiers JSON (voir js/data.js).
@@ -14,7 +14,7 @@ function showLoadError(err) {
   const box = document.createElement("p");
   box.className = "load-error";
   box.textContent = `Impossible de charger les données (${err.message}). ` +
-    "Ouvre le site avec le serveur local (static-server.ps1), pas en double-cliquant sur index.html.";
+    "Ouvre le site avec un serveur local (static-server.ps1 ou Live Server), pas en double-cliquant sur index.html.";
   document.body.prepend(box);
 }
 
@@ -27,12 +27,15 @@ loadData().then(() => {
   const playlistById = Object.fromEntries(PLAYLISTS.map((p) => [p.id, p]));
 
   const toSec = (d) => { const [m, s] = d.split(":").map(Number); return m * 60 + s; };
-  const badges = (t) => (t.explicit ? ' <abbr class="badge" title="Paroles explicites">E</abbr>' : "") +
-    (t.favorite ? ' <span class="fav" title="Coup de cœur">♥</span>' : "");
   const toTime = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
   const pad = (n) => String(n).padStart(2, "0");
   const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  /* ["RED", "LINE", "SESSION"] -> "Red Line Session" */
+  const nice = (lines) => lines.join(" ").toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+  const badges = (t) => (t.explicit ? '<abbr class="badge" title="Paroles explicites">E</abbr>' : "") +
+    (t.favorite ? '<i class="ph-fill ph-heart fav" title="Coup de cœur" aria-label="Coup de cœur"></i>' : "");
+  const minutes = (tracks) => Math.round(tracks.reduce((s, t) => s + t.secs, 0) / 60);
 
   /* Chaque morceau connaît sa playlist, pour l'afficher et reconstruire la file */
   const ALL_TRACKS = PLAYLISTS.flatMap((p) =>
@@ -40,175 +43,141 @@ loadData().then(() => {
   );
   const trackKey = (t) => String(t.id);
 
-  /* Suggestions : coups de cœur d'abord, puis les plus écoutés */
+  /* Sélection : coups de cœur d'abord, puis les plus écoutés */
   const bySuggestion = (a, b) => (b.favorite - a.favorite) || (b.plays - a.plays);
 
-  /* Pseudo-aléatoire stable, pour que les pochettes restent les mêmes */
+  /* Pseudo-aléatoire stable (égaliseur) */
   const seeded = (str) => {
     let h = 2166136261;
     for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
     return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) % 1000) / 1000;
   };
 
-  /* ================= TITRES AJUSTÉS ================= */
-  /* La taille CSS (clamp) sert de maximum ; si la ligne la plus longue
-     dépasse le conteneur, on réduit la police juste ce qu'il faut. */
-  function fitTitle(h1) {
-    if (!h1 || !h1.offsetParent) return;
-    h1.style.fontSize = "";
-    const max = parseFloat(getComputedStyle(h1).fontSize);
-    const widest = Math.max(...[...h1.children].map((s) => s.scrollWidth));
-    const avail = h1.clientWidth;
-    if (widest > avail) h1.style.fontSize = `${Math.floor(max * avail / widest)}px`;
-  }
-  const fitAll = () => document.querySelectorAll(".big-title").forEach(fitTitle);
+  /* Ligne de morceau réutilisée par la sélection et la page détail */
+  const trackRow = (t, num, sub) => `
+    <li data-key="${esc(trackKey(t))}">
+      <button type="button" class="track">
+        <span class="track__num">${pad(num)}</span>
+        <span class="track__main">
+          <span class="track__title">${esc(t.title)}${badges(t)}</span>
+          <span class="track__artist">${esc(sub)}</span>
+        </span>
+        <span class="track__mood">${esc(t.mood)}</span>
+        <span class="track__dur">${t.duration}</span>
+      </button>
+    </li>`;
 
-  new ResizeObserver(fitAll).observe(document.body);
-  document.fonts.ready.then(fitAll);
-
-  /* ================= HERO ================= */
-  let slideIndex = 0;
-  let slideTimer;
-
-  /* Fondu croisé : l'ancienne slide s'efface par-dessus (200 ms) pendant que la
-     nouvelle entre, au lieu de disparaître d'un coup. */
-  function renderSlide(i) {
-    slideIndex = i;
-    const s = HERO_SLIDES[i];
-    const box = $("#hero-slides");
-    box.querySelectorAll(".slide.is-leaving").forEach((n) => n.remove());
-    const old = box.querySelector(".slide");
-    if (old) {
-      old.classList.add("is-leaving");
-      old.setAttribute("aria-hidden", "true");
-      setTimeout(() => old.remove(), 220);
-    }
-    box.insertAdjacentHTML("beforeend", `
-      <div class="slide">
-        <h1 class="big-title">${s.lines.map((l) => `<span>${esc(l)}</span>`).join("")}</h1>
-        <p class="slide__sub">${esc(s.sub)}</p>
-        ${s.playlist ? `<a class="slide__cta" href="#/playlist/${s.playlist}">▶ Écouter</a>` : ""}
-      </div>`);
-    document.querySelectorAll("#hero-dots button").forEach((b, j) =>
-      b.setAttribute("aria-selected", String(j === i)));
-    fitTitle(box.querySelector(".slide:not(.is-leaving) .big-title"));
-  }
-
-  /* Défilement auto toutes les 6 s, en pause quand on survole ou qu'on navigue
-     au clavier dans le haut de page, et quand l'onglet est caché (WCAG 2.2.2). */
-  const hero = $(".hero");
-  const autoplayPaused = () => document.hidden || hero.matches(":hover, :focus-within");
-
-  function startSlides() {
-    clearInterval(slideTimer);
-    if (reduceMotion()) return;
-    slideTimer = setInterval(() => {
-      if (!autoplayPaused()) renderSlide((slideIndex + 1) % HERO_SLIDES.length);
-    }, 6000);
-  }
-  /* Si le réglage « réduire les animations » change pendant la visite */
-  motionQuery.addEventListener("change", () => { if (!$("#view-home").hidden) startSlides(); });
-
-  $("#hero-dots").innerHTML = HERO_SLIDES.map((_, i) =>
-    `<button role="tab" aria-label="Diapositive ${i + 1}" data-i="${i}"></button>`).join("");
-  $("#hero-dots").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    renderSlide(Number(b.dataset.i));
-    startSlides();
+  /* ================= HAUT DE PAGE ================= */
+  const featured = PLAYLISTS.find((p) => p.featured) || PLAYLISTS[0];
+  $("#hero-cover").src = featured.image;
+  $("#hero-caption").textContent = `${nice(featured.title)}, ${featured.mood.toLowerCase()}`;
+  $("#hero-cta").href = $("#hero-media").href = `#/playlist/${featured.id}`;
+  $("#hero-moods").addEventListener("click", () => {
+    $(".moods").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+    $("#mood-list .mood").focus({ preventScroll: true });
   });
 
-  /* ================= SUGGESTIONS ================= */
-  const PER_PAGE = 4;
+  /* ================= HUMEURS (filtre) ================= */
+  let activeMood = "";
+  $("#mood-list").innerHTML = [`<button type="button" class="mood" data-mood="" aria-pressed="true">Toutes</button>`]
+    .concat(PLAYLISTS.map((p) => `<button type="button" class="mood" data-mood="${esc(p.mood)}" aria-pressed="false">${esc(p.mood)}</button>`))
+    .join("");
+  $("#mood-list").addEventListener("click", (e) => {
+    const b = e.target.closest(".mood");
+    if (!b) return;
+    activeMood = b.dataset.mood;
+    document.querySelectorAll("#mood-list .mood").forEach((m) => m.setAttribute("aria-pressed", String(m === b)));
+    suggPage = 0;
+    renderSuggestions();
+  });
+
+  /* ================= SÉLECTION « POUR TOI » ================= */
+  const PER_PAGE = 5;
   let suggPage = 0;
-  let suggTracks = [...ALL_TRACKS].sort(bySuggestion);
+  let query = "";
+  let suggTracks = [];
+
+  const matchTrack = (t) =>
+    (!activeMood || t.mood === activeMood) &&
+    (!query || [t.title, t.mood, artistById[t.artist].name, ...t.tags].some((s) => norm(s).includes(query)));
 
   function renderSuggestions() {
+    suggTracks = ALL_TRACKS.filter(matchTrack).sort(bySuggestion);
     const pages = Math.max(1, Math.ceil(suggTracks.length / PER_PAGE));
     suggPage = Math.min(suggPage, pages - 1);
-    const slice = suggTracks.slice(suggPage * PER_PAGE, suggPage * PER_PAGE + PER_PAGE);
+    const start = suggPage * PER_PAGE;
 
-    $("#sugg-list").innerHTML = slice.map((t, i) => `
-      <li data-key="${esc(trackKey(t))}">
-        <button type="button">
-          <span class="num">${pad(suggPage * PER_PAGE + i + 1)}</span>
-          <span class="name">${esc(t.title)}${badges(t)}</span>
-          <span class="mood">${esc(t.mood)}</span>
-        </button>
-        <span class="dur">${t.duration}</span>
-      </li>`).join("");
-
+    $("#sugg-list").innerHTML = suggTracks.slice(start, start + PER_PAGE)
+      .map((t, i) => trackRow(t, start + i + 1, artistById[t.artist].name)).join("");
     $("#sugg-empty").hidden = suggTracks.length > 0;
-    $("#sugg-pager").innerHTML = suggTracks.length > PER_PAGE
-      ? Array.from({ length: pages }, (_, i) =>
-          `<button aria-label="Page ${i + 1}" data-p="${i}" ${i === suggPage ? 'aria-current="true"' : ""}></button>`).join("")
-      : "";
+    $("#sugg-count").textContent = suggTracks.length ? `${suggTracks.length} morceaux` : "";
+    $("#sugg-pager").innerHTML = pages > 1 ? `
+      <button type="button" data-step="-1" aria-label="Page précédente" ${suggPage === 0 ? "disabled" : ""}><i class="ph ph-caret-left" aria-hidden="true"></i></button>
+      <span class="pager__label">${suggPage + 1} sur ${pages}</span>
+      <button type="button" data-step="1" aria-label="Page suivante" ${suggPage === pages - 1 ? "disabled" : ""}><i class="ph ph-caret-right" aria-hidden="true"></i></button>` : "";
     markPlaying();
   }
 
   $("#sugg-pager").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    suggPage = Number(b.dataset.p);
+    const b = e.target.closest("button[data-step]");
+    if (!b || b.disabled) return;
+    suggPage += Number(b.dataset.step);
     renderSuggestions();
   });
 
-  $("#sugg-list").addEventListener("click", (e) => {
-    const li = e.target.closest("li");
-    if (!li) return;
-    const i = suggTracks.findIndex((t) => trackKey(t) === li.dataset.key);
-    player.load(suggTracks, i);
-  });
-
-  /* ================= GRILLES ================= */
-  const hues = ["#ff2a40", "#ff7a6b", "#c4122b", "#ff4d5e", "#8f0f22", "#ff9a7a"];
-
-  function barsHtml(seed, n = 12) {
-    const r = seeded(seed);
-    return Array.from({ length: n }, () => `<i style="height:${20 + r() * 80}%"></i>`).join("");
+  function bindList(list, getTracks) {
+    list.addEventListener("click", (e) => {
+      const li = e.target.closest("li[data-key]");
+      if (!li) return;
+      const tracks = getTracks();
+      player.load(tracks, tracks.findIndex((t) => trackKey(t) === li.dataset.key));
+    });
   }
+  bindList($("#sugg-list"), () => suggTracks);
 
-  function renderGrids(list = PLAYLISTS) {
-    $("#playlist-grid").innerHTML = list.map((p, i) => {
-      const r = seeded(p.id);
-      return `
-      <li style="--i:${i}"><a class="card" href="#/playlist/${p.id}"
-             style="--c1:${hues[i % hues.length]};--gx:${Math.round(r() * 100)}%;--gy:${Math.round(r() * 60)}%">
-        <span class="card__bars" aria-hidden="true">${barsHtml(p.id)}</span>
-        <span class="card__title">${esc(p.title.slice(0, 2).join(" "))}</span>
-        <span class="card__meta">${esc(p.mood)}</span>
-      </a></li>`;
-    }).join("") || `<li class="empty">Aucune playlist.</li>`;
+  /* ================= PLAYLISTS ET ARTISTES ================= */
+  /* La playlist mise en avant est déjà en haut de page : dans la grille,
+     elle passe en dernier pour que la grande case montre une autre humeur. */
+  const gridOrder = [...PLAYLISTS.filter((p) => p !== featured), featured];
 
-    $("#artist-grid").innerHTML = ARTISTS.map((a, i) => `
-      <li style="--i:${i}"><a class="card card--artist" href="#/artist/${a.id}" style="--c1:${hues[(i + 3) % hues.length]};--gx:80%;--gy:90%">
-        <span class="card__initials" aria-hidden="true">${a.name.split(" ").map((w) => w[0]).join("")}</span>
-        <span class="card__title">${esc(a.name)}</span>
-        <span class="card__meta">${esc(a.genre)}</span>
+  function renderGrids(list = gridOrder) {
+    $("#playlist-grid").innerHTML = list.map((p) => `
+      <li><a class="tile" href="#/playlist/${p.id}">
+        <span class="cover"><img src="${p.image}" alt="" loading="lazy" width="900" height="1100"></span>
+        <span>
+          <span class="tile__title">${esc(nice(p.title))}</span>
+          <span class="tile__meta">${esc(p.mood)}, ${p.tracks.length} titres</span>
+        </span>
+      </a></li>`).join("") || `<li class="empty">Aucune playlist ne correspond.</li>`;
+
+    $("#artist-grid").innerHTML = ARTISTS.map((a) => `
+      <li><a class="person" href="#/artist/${a.id}">
+        <span class="cover"><img src="${a.image}" alt="" loading="lazy" width="500" height="500"></span>
+        <span>
+          <span class="person__name">${esc(a.name)}</span>
+          <span class="person__genre">${esc(a.genre)}</span>
+        </span>
       </a></li>`).join("");
   }
 
-  /* ================= RECHERCHE MOOD ================= */
+  /* ================= RECHERCHE ================= */
   $(".search").addEventListener("submit", (e) => e.preventDefault());
+  $("#search-input").addEventListener("input", (e) => {
+    if (!$("#view-detail").hidden) location.hash = "#/";
+    query = norm(e.target.value.trim());
+    suggPage = 0;
+    renderSuggestions();
+    renderGrids(gridOrder.filter((p) => !query || [p.mood, ...p.title, ...p.tags].some((s) => norm(s).includes(query))));
+  });
 
   /* Lien d'évitement : le # de l'URL sert au routeur, on déplace donc le focus en JS */
   $(".skip-link").addEventListener("click", (e) => {
     e.preventDefault();
-    const target = $("#view-home").hidden ? $("#detail-title") : $("#t-sugg");
-    target.setAttribute("tabindex", "-1");
-    target.focus();
-  });
-  $("#search-input").addEventListener("input", (e) => {
-    const q = norm(e.target.value.trim());
-    const match = (t) => !q || [t.title, t.mood, artistById[t.artist].name, ...t.tags].some((s) => norm(s).includes(q));
-    suggTracks = ALL_TRACKS.filter(match).sort(bySuggestion);
-    suggPage = 0;
-    renderSuggestions();
-    renderGrids(PLAYLISTS.filter((p) => !q || [p.mood, ...p.title, ...p.tags].some((s) => norm(s).includes(q))));
+    ($("#view-home").hidden ? $("#detail-title") : $("#t-sugg")).focus();
   });
 
   /* ================= VUE DÉTAIL ================= */
-  const EQ_BARS = 48;
+  const EQ_BARS = 14;
   let eqBars = [];
   let detailTracks = [];
 
@@ -223,42 +192,37 @@ loadData().then(() => {
   }
 
   function showDetail(kind, id) {
-    let title, desc, tracks, label;
+    let title, desc, tracks, label, image;
     if (kind === "playlist" && playlistById[id]) {
       const p = playlistById[id];
-      title = p.title; desc = p.desc; label = `MOOD : ${p.mood.toUpperCase()}`;
+      title = nice(p.title).split(" "); desc = p.desc; label = p.mood; image = p.image;
       tracks = ALL_TRACKS.filter((t) => t.playlist === id);
     } else if (kind === "artist" && artistById[id]) {
       const a = artistById[id];
-      title = a.name.toUpperCase().split(" "); label = "PLAYED ON REPEAT";
+      title = a.name.split(" "); label = a.genre; image = a.image;
       tracks = ALL_TRACKS.filter((t) => t.artist === id);
-      desc = `${a.genre}. ${tracks.length} morceaux répartis dans ${new Set(tracks.map((t) => t.mood)).size} humeurs différentes.`;
+      const moods = [...new Set(tracks.map((t) => t.mood.toLowerCase()))];
+      desc = `Présent dans ${moods.length} humeurs : ${moods.join(", ")}.`;
     } else {
       location.hash = "#/";
       return;
     }
 
     detailTracks = tracks;
-    $("#detail-title").innerHTML = title.map((l) => `<span>${esc(l)}</span>`).join("");
-    $("#detail-desc").textContent = desc;
-    fitTitle($("#detail-title"));
+    $("#detail-cover").src = image;
     $("#detail-label").textContent = label;
-    $("#detail-tracks").innerHTML = tracks.map((t, i) => `
-      <li data-key="${esc(trackKey(t))}"><button type="button">
-        <span class="num">${pad(i + 1)}</span>
-        <span>${esc(t.title)}${badges(t)}${kind === "playlist" ? `<span class="artist">${esc(artistById[t.artist].name)}</span>` : `<span class="artist">${esc(t.mood)}</span>`}</span>
-        <span class="dur">${t.duration}</span>
-      </button></li>`).join("");
+    $("#detail-title").textContent = title.join(" ");
+    $("#detail-desc").textContent = desc;
+    $("#detail-meta").textContent = `${tracks.length} titres, ${minutes(tracks)} min`;
+    $("#detail-tracks").innerHTML = tracks.map((t, i) =>
+      trackRow(t, i + 1, kind === "playlist" ? artistById[t.artist].name : t.mood)).join("");
     buildEq(id);
     document.title = `${title.join(" ")} | Red Line`;
     markPlaying();
   }
 
-  $("#detail-tracks").addEventListener("click", (e) => {
-    const li = e.target.closest("li");
-    if (!li) return;
-    player.load(detailTracks, detailTracks.findIndex((t) => trackKey(t) === li.dataset.key));
-  });
+  bindList($("#detail-tracks"), () => detailTracks);
+  $("#detail-play").addEventListener("click", () => player.load(detailTracks, 0));
 
   /* Égaliseur : bouge quand ça joue, reste figé sinon (et avec « réduire les animations »).
      On anime scaleY (GPU) et on lisse vers la cible pour éviter le scintillement. */
@@ -280,20 +244,15 @@ loadData().then(() => {
     const detail = Boolean(kind);
     $("#view-home").hidden = detail;
     $("#view-detail").hidden = !detail;
-    if (detail) {
-      clearInterval(slideTimer);
-      showDetail(kind, id);
-    } else {
-      document.title = "Red Line | Playlists par humeur";
-      startSlides();
-    }
+    if (detail) showDetail(kind, id);
+    else document.title = "Red Line | Playlists par humeur";
     scrollTo({ top: 0, behavior: "instant" });
   }
 
   /* ================= LECTEUR ================= */
   const el = {
-    root: $("#player"), title: $("#player-title"), play: $("#btn-play"),
-    fill: $("#progress-fill"), knob: $("#progress-knob"), bar: $("#progress"),
+    root: $("#player"), title: $("#player-title"), artist: $("#player-artist"), cover: $("#player-cover"),
+    play: $("#btn-play"), fill: $("#progress-fill"), knob: $("#progress-knob"), bar: $("#progress"),
     cur: $("#time-cur"), tot: $("#time-tot")
   };
 
@@ -310,7 +269,7 @@ loadData().then(() => {
     get track() { return this.queue[this.index]; },
 
     load(queue, index) {
-      if (index < 0) return;
+      if (index < 0 || !queue.length) return;
       this.queue = queue.slice();
       this.index = index;
       this.pos = 0;
@@ -323,8 +282,8 @@ loadData().then(() => {
     toggle() { this.playing ? this.pause() : this.play(); },
     next() { this.index = (this.index + 1) % this.queue.length; this.pos = 0; this.render(); },
     prev() {
-      if (this.pos > 3) this.pos = 0;
-      else this.index = (this.index - 1 + this.queue.length) % this.queue.length, this.pos = 0;
+      if (this.pos <= 3) this.index = (this.index - 1 + this.queue.length) % this.queue.length;
+      this.pos = 0;
       this.render();
     },
     seek(ratio) { this.pos = Math.max(0, Math.min(1, ratio)) * this.track.secs; this.renderTime(); },
@@ -341,7 +300,9 @@ loadData().then(() => {
     render() {
       const t = this.track;
       if (!t) return;
-      el.title.textContent = `${t.title} - ${artistById[t.artist].name}`;
+      el.title.textContent = t.title;
+      el.artist.textContent = `${artistById[t.artist].name}, ${t.mood.toLowerCase()}`;
+      el.cover.src = playlistById[t.playlist].image;
       el.tot.textContent = t.duration;
       el.root.classList.toggle("is-paused", !this.playing);
       el.play.setAttribute("aria-label", this.playing ? "Pause" : "Lecture");
@@ -355,12 +316,13 @@ loadData().then(() => {
       el.knob.style.translate = `${(ratio * barWidth).toFixed(1)}px 0`;
       el.cur.textContent = toTime(this.pos);
       el.bar.setAttribute("aria-valuenow", Math.round(ratio * 100));
+      el.bar.setAttribute("aria-valuetext", `${toTime(this.pos)} sur ${this.track.duration}`);
     }
   };
 
   function markPlaying() {
     const key = player.track && trackKey(player.track);
-    document.querySelectorAll("[data-key]").forEach((li) =>
+    document.querySelectorAll("li[data-key]").forEach((li) =>
       li.classList.toggle("is-playing", li.dataset.key === key));
   }
 
@@ -384,22 +346,28 @@ loadData().then(() => {
     if (step) { e.preventDefault(); player.seek((player.pos + step) / player.track.secs); }
   });
 
-  /* Espace = lecture / pause (hors champ de saisie) */
+  /* Espace = lecture / pause (hors champ de saisie et boutons) */
   document.addEventListener("keydown", (e) => {
-    if (e.code === "Space" && player.track && !e.target.closest("input, button, [role=slider]")) {
+    if (e.code === "Space" && player.track && !e.target.closest("input, button, a, [role=slider]")) {
       e.preventDefault();
       player.toggle();
     }
   });
 
+  /* ================= RÉVÉLATION AU DÉFILEMENT ================= */
+  const revealer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        revealer.unobserve(entry.target);
+      }
+    }
+  }, { rootMargin: "0px 0px -10% 0px" });
+  document.querySelectorAll("[data-reveal]").forEach((s) => revealer.observe(s));
+
   /* ================= INIT ================= */
-  renderSlide(0);
   renderSuggestions();
   renderGrids();
-  /* Cascade d'entrée des cartes au premier affichage seulement (pas à chaque recherche) */
-  const grids = document.querySelectorAll(".grid");
-  grids.forEach((g) => g.classList.add("is-entering"));
-  setTimeout(() => grids.forEach((g) => g.classList.remove("is-entering")), 800);
   document.querySelectorAll("[aria-busy]").forEach((n) => n.setAttribute("aria-busy", "false"));
   window.addEventListener("hashchange", route);
   route();

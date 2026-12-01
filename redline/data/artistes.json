@@ -1,6 +1,7 @@
 [
   {
     "id": "nova-drive",
+    "image": "https://picsum.photos/seed/redline-artiste-nova-drive/500/500?grayscale",
     "nom": "Nova Drive",
     "genre": "Synthwave",
     "ville": "Lausanne",
@@ -9,6 +10,7 @@
   },
   {
     "id": "lune-basse",
+    "image": "https://picsum.photos/seed/redline-artiste-lune-basse/500/500?grayscale",
     "nom": "Lune Basse",
     "genre": "Dream pop",
     "ville": "Genève",
@@ -17,6 +19,7 @@
   },
   {
     "id": "kasper-vale",
+    "image": "https://picsum.photos/seed/redline-artiste-kasper-vale/500/500?grayscale",
     "nom": "Kasper Vale",
     "genre": "Soft rock",
     "ville": "Neuchâtel",
@@ -25,6 +28,7 @@
   },
   {
     "id": "mira-sol",
+    "image": "https://picsum.photos/seed/redline-artiste-mira-sol/500/500?grayscale",
     "nom": "Mira Sol",
     "genre": "Électro douce",
     "ville": "Fribourg",
@@ -33,6 +37,7 @@
   },
   {
     "id": "les-phares",
+    "image": "https://picsum.photos/seed/redline-artiste-les-phares/500/500?grayscale",
     "nom": "Les Phares",
     "genre": "Indie",
     "ville": "Yverdon-les-Bains",
@@ -41,6 +46,7 @@
   },
   {
     "id": "halo-club",
+    "image": "https://picsum.photos/seed/redline-artiste-halo-club/500/500?grayscale",
     "nom": "Halo Club",
     "genre": "House lente",
     "ville": "Montreux",
