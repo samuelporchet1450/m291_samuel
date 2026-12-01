@@ -10,6 +10,7 @@
    manquant ou erreur de syntaxe), on l'affiche au lieu d'une page vide. */
 function showLoadError(err) {
   console.error(err);
+  document.body.classList.add("load-failed");
   const box = document.createElement("p");
   box.className = "load-error";
   box.textContent = `Impossible de charger les données (${err.message}). ` +
@@ -167,6 +168,15 @@ loadData().then(() => {
   }
 
   /* ================= RECHERCHE MOOD ================= */
+  $(".search").addEventListener("submit", (e) => e.preventDefault());
+
+  /* Lien d'évitement : le # de l'URL sert au routeur, on déplace donc le focus en JS */
+  $(".skip-link").addEventListener("click", (e) => {
+    e.preventDefault();
+    const target = $("#view-home").hidden ? $("#detail-title") : $("#t-sugg");
+    target.setAttribute("tabindex", "-1");
+    target.focus();
+  });
   $("#search-input").addEventListener("input", (e) => {
     const q = norm(e.target.value.trim());
     const match = (t) => !q || [t.title, t.mood, artistById[t.artist].name, ...t.tags].some((s) => norm(s).includes(q));
@@ -355,6 +365,7 @@ loadData().then(() => {
   renderSlide(0);
   renderSuggestions();
   renderGrids();
+  document.querySelectorAll("[aria-busy]").forEach((n) => n.setAttribute("aria-busy", "false"));
   window.addEventListener("hashchange", route);
   route();
   requestAnimationFrame(animateEq);
