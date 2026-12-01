@@ -20,7 +20,8 @@ function showLoadError(err) {
 
 loadData().then(() => {
   const $ = (sel) => document.querySelector(sel);
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
+  const reduceMotion = () => motionQuery.matches;
 
   const artistById = Object.fromEntries(ARTISTS.map((a) => [a.id, a]));
   const playlistById = Object.fromEntries(PLAYLISTS.map((p) => [p.id, p]));
@@ -69,24 +70,44 @@ loadData().then(() => {
   let slideIndex = 0;
   let slideTimer;
 
+  /* Fondu croisé : l'ancienne slide s'efface par-dessus (200 ms) pendant que la
+     nouvelle entre, au lieu de disparaître d'un coup. */
   function renderSlide(i) {
     slideIndex = i;
     const s = HERO_SLIDES[i];
-    $("#hero-slides").innerHTML = `
+    const box = $("#hero-slides");
+    box.querySelectorAll(".slide.is-leaving").forEach((n) => n.remove());
+    const old = box.querySelector(".slide");
+    if (old) {
+      old.classList.add("is-leaving");
+      old.setAttribute("aria-hidden", "true");
+      setTimeout(() => old.remove(), 220);
+    }
+    box.insertAdjacentHTML("beforeend", `
       <div class="slide">
         <h1 class="big-title">${s.lines.map((l) => `<span>${esc(l)}</span>`).join("")}</h1>
         <p class="slide__sub">${esc(s.sub)}</p>
         ${s.playlist ? `<a class="slide__cta" href="#/playlist/${s.playlist}">▶ Écouter</a>` : ""}
-      </div>`;
+      </div>`);
     document.querySelectorAll("#hero-dots button").forEach((b, j) =>
       b.setAttribute("aria-selected", String(j === i)));
-    fitTitle($("#hero-slides .big-title"));
+    fitTitle(box.querySelector(".slide:not(.is-leaving) .big-title"));
   }
+
+  /* Défilement auto toutes les 6 s, en pause quand on survole ou qu'on navigue
+     au clavier dans le haut de page, et quand l'onglet est caché (WCAG 2.2.2). */
+  const hero = $(".hero");
+  const autoplayPaused = () => document.hidden || hero.matches(":hover, :focus-within");
 
   function startSlides() {
     clearInterval(slideTimer);
-    if (!reduceMotion) slideTimer = setInterval(() => renderSlide((slideIndex + 1) % HERO_SLIDES.length), 6000);
+    if (reduceMotion()) return;
+    slideTimer = setInterval(() => {
+      if (!autoplayPaused()) renderSlide((slideIndex + 1) % HERO_SLIDES.length);
+    }, 6000);
   }
+  /* Si le réglage « réduire les animations » change pendant la visite */
+  motionQuery.addEventListener("change", () => { if (!$("#view-home").hidden) startSlides(); });
 
   $("#hero-dots").innerHTML = HERO_SLIDES.map((_, i) =>
     `<button role="tab" aria-label="Diapositive ${i + 1}" data-i="${i}"></button>`).join("");
@@ -151,7 +172,7 @@ loadData().then(() => {
     $("#playlist-grid").innerHTML = list.map((p, i) => {
       const r = seeded(p.id);
       return `
-      <li><a class="card" href="#/playlist/${p.id}"
+      <li style="--i:${i}"><a class="card" href="#/playlist/${p.id}"
              style="--c1:${hues[i % hues.length]};--gx:${Math.round(r() * 100)}%;--gy:${Math.round(r() * 60)}%">
         <span class="card__bars" aria-hidden="true">${barsHtml(p.id)}</span>
         <span class="card__title">${esc(p.title.slice(0, 2).join(" "))}</span>
@@ -160,7 +181,7 @@ loadData().then(() => {
     }).join("") || `<li class="empty">Aucune playlist.</li>`;
 
     $("#artist-grid").innerHTML = ARTISTS.map((a, i) => `
-      <li><a class="card card--artist" href="#/artist/${a.id}" style="--c1:${hues[(i + 3) % hues.length]};--gx:80%;--gy:90%">
+      <li style="--i:${i}"><a class="card card--artist" href="#/artist/${a.id}" style="--c1:${hues[(i + 3) % hues.length]};--gx:80%;--gy:90%">
         <span class="card__initials" aria-hidden="true">${a.name.split(" ").map((w) => w[0]).join("")}</span>
         <span class="card__title">${esc(a.name)}</span>
         <span class="card__meta">${esc(a.genre)}</span>
@@ -196,8 +217,8 @@ loadData().then(() => {
     $("#detail-eq").innerHTML = Array.from({ length: EQ_BARS }, () => "<i></i>").join("");
     eqBars = [...$("#detail-eq").children].map((el) => {
       const base = 28 + r() * 62;
-      el.style.height = `${base}%`;
-      return { el, base, phase: r() * Math.PI * 2, speed: 1.5 + r() * 3 };
+      el.style.transform = `scaleY(${base / 100})`;
+      return { el, base, cur: base, phase: r() * Math.PI * 2, speed: 1.5 + r() * 3 };
     });
   }
 
@@ -239,13 +260,15 @@ loadData().then(() => {
     player.load(detailTracks, detailTracks.findIndex((t) => trackKey(t) === li.dataset.key));
   });
 
-  /* Égaliseur : bouge quand ça joue, reste figé sinon */
+  /* Égaliseur : bouge quand ça joue, reste figé sinon (et avec « réduire les animations »).
+     On anime scaleY (GPU) et on lisse vers la cible pour éviter le scintillement. */
   function animateEq(now) {
-    if (player.playing && !$("#view-detail").hidden) {
+    if (player.playing && !reduceMotion() && !$("#view-detail").hidden) {
       const t = now / 1000;
       for (const b of eqBars) {
-        const v = b.base * (0.55 + 0.45 * Math.abs(Math.sin(t * b.speed + b.phase))) + Math.random() * 8;
-        b.el.style.height = `${Math.min(100, v)}%`;
+        const target = Math.min(100, b.base * (0.55 + 0.45 * Math.abs(Math.sin(t * b.speed + b.phase))) + Math.random() * 8);
+        b.cur += (target - b.cur) * 0.25;
+        b.el.style.transform = `scaleY(${(b.cur / 100).toFixed(3)})`;
       }
     }
     requestAnimationFrame(animateEq);
@@ -273,6 +296,13 @@ loadData().then(() => {
     fill: $("#progress-fill"), knob: $("#progress-knob"), bar: $("#progress"),
     cur: $("#time-cur"), tot: $("#time-tot")
   };
+
+  /* Largeur de la barre gardée en mémoire : on ne la mesure pas à chaque image */
+  let barWidth = 0;
+  new ResizeObserver(([entry]) => {
+    barWidth = entry.contentRect.width;
+    if (player.track) player.renderTime();
+  }).observe(el.bar);
 
   const player = {
     queue: [], index: 0, pos: 0, playing: false, last: 0,
@@ -319,11 +349,12 @@ loadData().then(() => {
       markPlaying();
     },
     renderTime() {
-      const pct = (this.pos / this.track.secs) * 100;
-      el.fill.style.width = `${pct}%`;
-      el.knob.style.left = `${pct}%`;
+      const ratio = Math.min(1, this.pos / this.track.secs);
+      if (!barWidth) barWidth = el.bar.clientWidth; // lecteur tout juste affiché
+      el.fill.style.transform = `translateY(-50%) scaleX(${ratio.toFixed(4)})`;
+      el.knob.style.translate = `${(ratio * barWidth).toFixed(1)}px 0`;
       el.cur.textContent = toTime(this.pos);
-      el.bar.setAttribute("aria-valuenow", Math.round(pct));
+      el.bar.setAttribute("aria-valuenow", Math.round(ratio * 100));
     }
   };
 
@@ -365,6 +396,10 @@ loadData().then(() => {
   renderSlide(0);
   renderSuggestions();
   renderGrids();
+  /* Cascade d'entrée des cartes au premier affichage seulement (pas à chaque recherche) */
+  const grids = document.querySelectorAll(".grid");
+  grids.forEach((g) => g.classList.add("is-entering"));
+  setTimeout(() => grids.forEach((g) => g.classList.remove("is-entering")), 800);
   document.querySelectorAll("[aria-busy]").forEach((n) => n.setAttribute("aria-busy", "false"));
   window.addEventListener("hashchange", route);
   route();

@@ -22,6 +22,9 @@
   --gutter: clamp(16px, 4vw, 40px);
   --radius: 14px;
   --player-h: 96px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-press: 160ms;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -117,7 +120,13 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
 .search svg { width: 18px; height: 18px; fill: none; stroke: var(--cream); stroke-width: 2.4; stroke-linecap: round; }
 
 .hero__slides { position: relative; }
-.slide { animation: slideIn .7s cubic-bezier(.2, .8, .2, 1); }
+.slide { animation: slideIn 450ms var(--ease-out); }
+/* L'ancienne slide reste par-dessus le temps de s'effacer (fondu croisé) */
+.slide.is-leaving {
+  position: absolute; inset: 0 0 auto 0;
+  pointer-events: none;
+  animation: slideOut 200ms var(--ease-out) forwards;
+}
 .slide .big-title { font-size: clamp(40px, 21vw, 230px); }
 .slide__sub {
   margin: 18px 0 0;
@@ -134,13 +143,16 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
   background: rgba(255, 42, 64, .12);
   font-family: var(--f-ui); font-weight: 700; font-size: 13px;
   letter-spacing: .1em; text-transform: uppercase;
-  transition: background .2s;
+  transition: background .2s, scale var(--dur-press) var(--ease-out);
 }
 .slide__cta:hover { background: var(--red); }
 
 @keyframes slideIn {
-  from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+  from { opacity: 0; transform: translateY(12px); filter: blur(4px); }
   to   { opacity: 1; transform: none; filter: none; }
+}
+@keyframes slideOut {
+  to { opacity: 0; filter: blur(2px); }
 }
 
 .dots {
@@ -153,10 +165,10 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
   width: 14px; height: 14px; padding: 0;
   border: 2px solid var(--cream); border-radius: 50%;
   background: var(--cream);
-  transition: background .2s, border-color .2s, transform .2s;
+  transition: background .2s, border-color .2s, scale var(--dur-press) var(--ease-out);
 }
 .dots button[aria-selected="true"] { background: transparent; }
-.dots button:hover { transform: scale(1.15); border-color: var(--red); }
+.dots button:hover { border-color: var(--red); }
 
 /* ---------- Sections ---------- */
 .section { padding: 48px var(--gutter) 8px; }
@@ -190,7 +202,7 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
   border-radius: 12px;
   background: rgba(26, 26, 29, .75);
   text-align: left;
-  transition: border-color .2s, background .2s, transform .2s;
+  transition: border-color .2s, background .2s, translate var(--dur-press) var(--ease-out), scale var(--dur-press) var(--ease-out);
 }
 .sugg button:hover { border-color: var(--red); background: rgba(255, 42, 64, .08); }
 .sugg .num { color: var(--muted); font-size: 13px; }
@@ -216,7 +228,6 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
   position: relative;
   width: 38px; height: 24px; padding: 0; border: 0;
   background: none;
-  transition: width .3s;
 }
 .pager button::before {
   content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 6px;
@@ -249,9 +260,9 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
   text-decoration: none;
   background: var(--bg-2);
   isolation: isolate;
-  transition: transform .3s cubic-bezier(.2, .8, .2, 1), border-color .2s, box-shadow .3s;
+  transition: translate 200ms var(--ease-out), scale var(--dur-press) var(--ease-out), border-color .2s, box-shadow .3s;
 }
-.card:hover { transform: translateY(-4px); border-color: var(--red); box-shadow: 0 12px 32px rgba(255, 42, 64, .22); }
+.card:hover { border-color: var(--red); box-shadow: 0 12px 32px rgba(255, 42, 64, .22); }
 .card::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: radial-gradient(90% 80% at var(--gx, 30%) var(--gy, 20%), var(--c1, var(--red)), transparent 70%);
@@ -301,7 +312,10 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
 
 .detail .big-title {
   font-size: clamp(40px, 17.5vw, 210px);
-  animation: slideIn .7s cubic-bezier(.2, .8, .2, 1);
+  animation: titleIn 350ms var(--ease-out);
+}
+@keyframes titleIn {
+  from { opacity: 0; transform: translateY(10px); filter: blur(3px); }
 }
 .detail__desc {
   max-width: 42ch;
@@ -318,12 +332,13 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
 }
 .eq i {
   flex: 1;
-  height: 30%;
+  height: 100%;
   background: linear-gradient(to top, #e0243a, var(--salmon));
   border-radius: 1px;
   box-shadow: 0 0 14px rgba(255, 42, 64, .35);
+  transform: scaleY(.3);
   transform-origin: bottom;
-  transition: height .12s linear;
+  will-change: transform;
 }
 
 .tracks { border-top: 1px solid var(--line-strong); padding-top: 18px; }
@@ -332,11 +347,11 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
   width: 100%; padding: 6px 0;
   border: 0; background: none; text-align: left;
   font-size: clamp(15px, 1.5vw, 18px);
-  transition: color .2s, padding .25s;
+  transition: color .2s, translate 200ms var(--ease-out), scale var(--dur-press) var(--ease-out);
 }
 .tracks .num, .tracks .dur { color: var(--muted); }
 .tracks .artist { display: block; font-size: .75em; color: var(--muted); }
-.tracks li button:hover { color: var(--salmon); padding-left: 6px; }
+.tracks li button:hover { color: var(--salmon); }
 .tracks li.is-playing button { color: var(--red); text-shadow: 0 0 12px var(--glow); }
 .tracks li.is-playing .num { color: var(--red); }
 
@@ -365,7 +380,7 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
   backdrop-filter: blur(14px);
   box-shadow: 0 18px 50px rgba(40, 4, 10, .6), 0 0 30px rgba(255, 42, 64, .12);
   transform: translateX(-50%);
-  animation: playerIn .5s cubic-bezier(.2, .8, .2, 1);
+  animation: playerIn 400ms var(--ease-out);
 }
 @keyframes playerIn { from { opacity: 0; transform: translate(-50%, 30px); } }
 
@@ -382,7 +397,7 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
   display: grid; place-items: center;
   width: 40px; height: 40px; padding: 0;
   border: 0; border-radius: 50%; background: none;
-  transition: background .2s, transform .15s;
+  transition: background .2s, scale var(--dur-press) var(--ease-out);
 }
 .player__ctrl svg { width: 16px; height: 16px; fill: var(--muted); transition: fill .2s; }
 .player__ctrl button:hover svg { fill: var(--cream); }
@@ -403,9 +418,10 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
   background: var(--line-strong); transform: translateY(-50%);
 }
 .progress__fill {
-  position: absolute; left: 0; top: 50%; height: 2px; width: 0;
+  position: absolute; left: 0; top: 50%; height: 2px; width: 100%;
   background: var(--red); box-shadow: 0 0 8px var(--glow);
-  transform: translateY(-50%);
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
 }
 .progress__knob {
   position: absolute; top: 50%; left: 0;
@@ -415,16 +431,10 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
   box-shadow: 0 0 10px var(--glow);
   transition: transform .15s;
 }
-.progress:hover .progress__knob { transform: translate(-50%, -50%) scale(1.25); }
 
 .player__time {
   display: flex; justify-content: space-between;
   font-size: 11px; color: var(--muted);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  html { scroll-behavior: auto; }
 }
 
 @media (max-width: 480px) {
@@ -471,14 +481,14 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
 .slide__sub, .section__title { text-wrap: balance; }
 .detail__desc { text-wrap: pretty; }
 
-/* Retour au clic : léger enfoncement, comme un vrai bouton */
+/* Retour au clic : léger enfoncement, comme un vrai bouton.
+   On utilise scale/translate (propriétés individuelles) pour ne pas écraser le survol. */
 .sugg button:active,
 .tracks li button:active,
 .slide__cta:active,
 .dots button:active,
-.player__ctrl button:active { transform: scale(.96); }
-.card:active { transform: translateY(-2px) scale(.98); }
-.sugg button:hover { transform: translateX(3px); }
+.player__ctrl button:active { scale: .97; }
+.card:active { scale: .98; }
 
 /* Squelettes pendant le chargement des JSON */
 .skeleton {
@@ -497,4 +507,42 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
   .pager { flex-wrap: nowrap; gap: 6px; }
   .pager button { flex: 0 1 38px; min-width: 14px; }
   .pager button[aria-current="true"] { flex-basis: 56px; }
+}
+
+/* Première apparition des cartes : petite cascade (40 ms entre chaque).
+   La classe is-entering n'est posée qu'au premier affichage, pas à chaque recherche. */
+.grid.is-entering li { animation: rise 300ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* Les survols qui bougent sont réservés aux souris : au doigt, un tap laisse
+   l'élément « survolé » (carte soulevée, ligne décalée) jusqu'au tap suivant. */
+@media (hover: hover) and (pointer: fine) {
+  .dots button:hover { scale: 1.15; }
+  .card:hover { translate: 0 -4px; }
+  .sugg button:hover { translate: 3px 0; }
+  .tracks li button:hover { translate: 6px 0; }
+  .progress:hover .progress__knob { transform: translate(-50%, -50%) scale(1.25); }
+}
+
+/* « Réduire les animations » : on retire le mouvement (glissements, flou, survols
+   qui bougent, scintillement) mais on garde les fondus, les couleurs et le clic. */
+@keyframes fadeIn { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  .slide,
+  .detail .big-title,
+  .player { animation: fadeIn 200ms ease-out; }
+  .slide.is-leaving { animation: none; opacity: 0; }
+
+  .skeleton,
+  .grid.is-entering li { animation: none; }
+  .skip-link { transition: none; }
+
+  .dots button:hover { scale: none; }
+  .card:hover,
+  .sugg button:hover,
+  .tracks li button:hover { translate: none; }
+  .progress:hover .progress__knob { transform: translate(-50%, -50%); }
 }
