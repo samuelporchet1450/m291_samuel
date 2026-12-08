@@ -1,0 +1,50 @@
+[
+  {
+    "id": "nova-drive",
+    "nom": "Nova Drive",
+    "genre": "Synthwave",
+    "ville": "Lausanne",
+    "actifDepuis": 2018,
+    "verifie": true
+  },
+  {
+    "id": "lune-basse",
+    "nom": "Lune Basse",
+    "genre": "Dream pop",
+    "ville": "Genève",
+    "actifDepuis": 2017,
+    "verifie": true
+  },
+  {
+    "id": "kasper-vale",
+    "nom": "Kasper Vale",
+    "genre": "Soft rock",
+    "ville": "Neuchâtel",
+    "actifDepuis": 2015,
+    "verifie": false
+  },
+  {
+    "id": "mira-sol",
+    "nom": "Mira Sol",
+    "genre": "Électro douce",
+    "ville": "Fribourg",
+    "actifDepuis": 2020,
+    "verifie": true
+  },
+  {
+    "id": "les-phares",
+    "nom": "Les Phares",
+    "genre": "Indie",
+    "ville": "Yverdon-les-Bains",
+    "actifDepuis": 2016,
+    "verifie": false
+  },
+  {
+    "id": "halo-club",
+    "nom": "Halo Club",
+    "genre": "House lente",
+    "ville": "Montreux",
+    "actifDepuis": 2019,
+    "verifie": true
+  }
+]

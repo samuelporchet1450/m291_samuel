@@ -1,5 +1,5 @@
 param(
-    [string]$RootDir = "C:\Users\Student\Downloads\Redline",
+    [string]$RootDir = $PSScriptRoot,
     [int]$Port = 0
 )
 
@@ -31,6 +31,7 @@ $mime = @{
     ".xml"  = "application/xml; charset=utf-8"
     ".pdf"  = "application/pdf"
     ".webp" = "image/webp"
+    ".mp3"  = "audio/mpeg"
 }
 
 while ($listener.IsListening) {
@@ -48,8 +49,24 @@ while ($listener.IsListening) {
             if (-not $contentType) { $contentType = "application/octet-stream" }
             $bytes = [IO.File]::ReadAllBytes($filePath)
             $response.ContentType = $contentType
-            $response.ContentLength64 = $bytes.Length
-            $response.OutputStream.Write($bytes, 0, $bytes.Length)
+            $response.AddHeader("Accept-Ranges", "bytes")
+
+            # Requêtes partielles (Range) : nécessaires pour avancer dans un morceau audio
+            $start = 0
+            $end = $bytes.Length - 1
+            $range = $request.Headers["Range"]
+            if ($range -match '^bytes=(\d*)-(\d*)$') {
+                if ($Matches[1] -ne "") { $start = [long]$Matches[1] }
+                if ($Matches[2] -ne "") { $end = [Math]::Min([long]$Matches[2], $bytes.Length - 1) }
+                if ($Matches[1] -eq "" -and $Matches[2] -ne "") { $start = $bytes.Length - [long]$Matches[2]; $end = $bytes.Length - 1 }
+                $response.StatusCode = 206
+                $response.AddHeader("Content-Range", "bytes $start-$end/$($bytes.Length)")
+            }
+            $count = $end - $start + 1
+            $response.ContentLength64 = $count
+            if ($request.HttpMethod -ne "HEAD") {
+                $response.OutputStream.Write($bytes, $start, $count)
+            }
         } else {
             $response.StatusCode = 404
             $notFound = [Text.Encoding]::UTF8.GetBytes("404 Not Found: $path")
