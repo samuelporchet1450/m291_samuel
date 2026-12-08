@@ -263,35 +263,77 @@ loadData().then(() => {
     if (player.track) player.renderTime();
   }).observe(el.bar);
 
+  /* Vrai son : un seul élément <audio> pour tout le site.
+     Si un morceau n'a pas de fichier, on garde la lecture simulée en secours. */
+  const audio = new Audio();
+  audio.preload = "metadata";
+
   const player = {
     queue: [], index: 0, pos: 0, playing: false, last: 0,
 
     get track() { return this.queue[this.index]; },
+    /* Durée réelle du fichier une fois connue, sinon celle du JSON */
+    get duration() {
+      return this.track.audio && Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : this.track.secs;
+    },
 
     load(queue, index) {
       if (index < 0 || !queue.length) return;
       this.queue = queue.slice();
       this.index = index;
-      this.pos = 0;
       el.root.hidden = false;
       document.body.classList.add("has-player");
+      this.cue();
       this.play();
     },
-    play() { this.playing = true; this.last = performance.now(); this.render(); },
-    pause() { this.playing = false; this.render(); },
-    toggle() { this.playing ? this.pause() : this.play(); },
-    next() { this.index = (this.index + 1) % this.queue.length; this.pos = 0; this.render(); },
-    prev() {
-      if (this.pos <= 3) this.index = (this.index - 1 + this.queue.length) % this.queue.length;
+    /* Prépare le morceau courant (plusieurs titres partagent un fichier : on repart de 0) */
+    cue() {
+      const t = this.track;
       this.pos = 0;
+      if (t.audio) {
+        const src = new URL(t.audio, location.href).href;
+        if (audio.src !== src) audio.src = src;
+        audio.currentTime = 0;
+      } else {
+        audio.removeAttribute("src");
+        audio.load();
+      }
       this.render();
     },
-    seek(ratio) { this.pos = Math.max(0, Math.min(1, ratio)) * this.track.secs; this.renderTime(); },
+    play() {
+      this.playing = true;
+      this.last = performance.now();
+      if (this.track.audio) {
+        audio.play().catch(() => { this.playing = false; this.render(); });
+      }
+      this.render();
+    },
+    pause() { this.playing = false; audio.pause(); this.render(); },
+    toggle() { this.playing ? this.pause() : this.play(); },
+    next() {
+      this.index = (this.index + 1) % this.queue.length;
+      this.cue();
+      if (this.playing) this.play();
+    },
+    prev() {
+      if (this.pos <= 3) this.index = (this.index - 1 + this.queue.length) % this.queue.length;
+      this.cue();
+      if (this.playing) this.play();
+    },
+    seek(ratio) {
+      this.pos = Math.max(0, Math.min(1, ratio)) * this.duration;
+      if (this.track.audio) audio.currentTime = this.pos;
+      this.renderTime();
+    },
 
     tick(now) {
       if (this.playing && this.track) {
-        this.pos += (now - this.last) / 1000;
-        if (this.pos >= this.track.secs) this.next();
+        if (this.track.audio) {
+          this.pos = audio.currentTime;
+        } else {
+          this.pos += (now - this.last) / 1000;
+          if (this.pos >= this.track.secs) this.next();
+        }
         this.renderTime();
       }
       this.last = now;
@@ -302,23 +344,38 @@ loadData().then(() => {
       if (!t) return;
       el.title.textContent = t.title;
       el.artist.textContent = `${artistById[t.artist].name}, ${t.mood.toLowerCase()}`;
+      el.root.title = t.credit ? `Musique : « ${t.credit.title} », ${t.credit.author} (incompetech.com), CC BY 4.0` : "";
       el.cover.src = playlistById[t.playlist].image;
-      el.tot.textContent = t.duration;
+      el.tot.textContent = toTime(this.duration);
       el.root.classList.toggle("is-paused", !this.playing);
       el.play.setAttribute("aria-label", this.playing ? "Pause" : "Lecture");
       this.renderTime();
       markPlaying();
     },
     renderTime() {
-      const ratio = Math.min(1, this.pos / this.track.secs);
+      const ratio = Math.min(1, this.pos / this.duration);
       if (!barWidth) barWidth = el.bar.clientWidth; // lecteur tout juste affiché
       el.fill.style.transform = `translateY(-50%) scaleX(${ratio.toFixed(4)})`;
       el.knob.style.translate = `${(ratio * barWidth).toFixed(1)}px 0`;
       el.cur.textContent = toTime(this.pos);
       el.bar.setAttribute("aria-valuenow", Math.round(ratio * 100));
-      el.bar.setAttribute("aria-valuetext", `${toTime(this.pos)} sur ${this.track.duration}`);
+      el.bar.setAttribute("aria-valuetext", `${toTime(this.pos)} sur ${toTime(this.duration)}`);
     }
   };
+
+  /* Événements du fichier audio */
+  audio.addEventListener("loadedmetadata", () => { if (player.track) player.render(); });
+  /* timeupdate continue même quand l'onglet est en arrière-plan (la boucle d'animation, elle, s'arrête) */
+  audio.addEventListener("timeupdate", () => {
+    if (player.track && player.track.audio) { player.pos = audio.currentTime; player.renderTime(); }
+  });
+  audio.addEventListener("ended", () => player.next());
+  audio.addEventListener("error", () => {
+    if (!player.track || !player.track.audio) return;
+    console.warn(`Fichier audio introuvable : ${player.track.audio}`);
+    player.playing = false;
+    player.render();
+  });
 
   function markPlaying() {
     const key = player.track && trackKey(player.track);
@@ -364,6 +421,15 @@ loadData().then(() => {
     }
   }, { rootMargin: "0px 0px -10% 0px" });
   document.querySelectorAll("[data-reveal]").forEach((s) => revealer.observe(s));
+
+  /* ================= CRÉDITS MUSIQUE (licence CC BY 4.0) ================= */
+  const credits = [...new Map(ALL_TRACKS.filter((t) => t.credit).map((t) => [t.credit.title, t.credit])).values()];
+  $("#credits").innerHTML = credits.length
+    ? `Musique : ${credits.map((c) => `« ${esc(c.title)} »`).join(", ")}, par ${esc(credits[0].author)} ` +
+      `(<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), sous licence ` +
+      `<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0</a>. ` +
+      `Les titres et artistes affichés sur le site sont fictifs.`
+    : "";
 
   /* ================= INIT ================= */
   renderSuggestions();

@@ -4,7 +4,7 @@
     "titre": "Another Day, Slowed",
     "artisteId": "kasper-vale",
     "playlistId": "red-line",
-    "dureeSecondes": 252,
+    "dureeSecondes": 264,
     "bpm": 72,
     "annee": 2024,
     "explicite": false,
@@ -12,14 +12,14 @@
     "ecoutes": 184250,
     "tags": ["nuit", "ralenti", "guitare"],
     "ajouteLe": "2026-09-02",
-    "audio": { "fichier": "audio/01-another-day-slowed.mp3", "disponible": false }
+    "audio": { "fichier": "audio/late-night-radio.mp3", "disponible": true, "titreOriginal": "Late Night Radio", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 2,
     "titre": "Glass Reverb",
     "artisteId": "lune-basse",
     "playlistId": "red-line",
-    "dureeSecondes": 227,
+    "dureeSecondes": 201,
     "bpm": 68,
     "annee": 2023,
     "explicite": false,
@@ -27,14 +27,14 @@
     "ecoutes": 96410,
     "tags": ["nuit", "reverb", "voix"],
     "ajouteLe": "2026-09-02",
-    "audio": { "fichier": "audio/02-glass-reverb.mp3", "disponible": false }
+    "audio": { "fichier": "audio/miami-nights.mp3", "disponible": true, "titreOriginal": "Miami Nights - Extended Theme", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 3,
     "titre": "Chase Lounge",
     "artisteId": "nova-drive",
     "playlistId": "red-line",
-    "dureeSecondes": 303,
+    "dureeSecondes": 264,
     "bpm": 84,
     "annee": 2025,
     "explicite": false,
@@ -42,14 +42,14 @@
     "ecoutes": 121870,
     "tags": ["route", "synthé", "basse"],
     "ajouteLe": "2026-09-05",
-    "audio": { "fichier": "audio/03-chase-lounge.mp3", "disponible": false }
+    "audio": { "fichier": "audio/late-night-radio.mp3", "disponible": true, "titreOriginal": "Late Night Radio", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 4,
     "titre": "Neon, No Sleep",
     "artisteId": "halo-club",
     "playlistId": "red-line",
-    "dureeSecondes": 238,
+    "dureeSecondes": 201,
     "bpm": 90,
     "annee": 2025,
     "explicite": false,
@@ -57,14 +57,14 @@
     "ecoutes": 143020,
     "tags": ["insomnie", "néon", "pulse"],
     "ajouteLe": "2026-09-05",
-    "audio": { "fichier": "audio/04-neon-no-sleep.mp3", "disponible": false }
+    "audio": { "fichier": "audio/miami-nights.mp3", "disponible": true, "titreOriginal": "Miami Nights - Extended Theme", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 5,
     "titre": "Taillights",
     "artisteId": "nova-drive",
     "playlistId": "red-line",
-    "dureeSecondes": 266,
+    "dureeSecondes": 264,
     "bpm": 88,
     "annee": 2026,
     "explicite": false,
@@ -72,14 +72,14 @@
     "ecoutes": 38760,
     "tags": ["route", "feux", "synthé"],
     "ajouteLe": "2026-11-20",
-    "audio": { "fichier": "audio/05-taillights.mp3", "disponible": false }
+    "audio": { "fichier": "audio/late-night-radio.mp3", "disponible": true, "titreOriginal": "Late Night Radio", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 6,
     "titre": "Clenched",
     "artisteId": "les-phares",
     "playlistId": "slow-burn",
-    "dureeSecondes": 201,
+    "dureeSecondes": 145,
     "bpm": 132,
     "annee": 2024,
     "explicite": true,
@@ -87,14 +87,14 @@
     "ecoutes": 158330,
     "tags": ["colère", "guitare", "saturé"],
     "ajouteLe": "2026-09-08",
-    "audio": { "fichier": "audio/06-clenched.mp3", "disponible": false }
+    "audio": { "fichier": "audio/exhilarate.mp3", "disponible": true, "titreOriginal": "Exhilarate", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 7,
     "titre": "Red Static",
     "artisteId": "nova-drive",
     "playlistId": "slow-burn",
-    "dureeSecondes": 245,
+    "dureeSecondes": 190,
     "bpm": 124,
     "annee": 2023,
     "explicite": false,
@@ -102,14 +102,14 @@
     "ecoutes": 87640,
     "tags": ["tension", "synthé", "distorsion"],
     "ajouteLe": "2026-09-08",
-    "audio": { "fichier": "audio/07-red-static.mp3", "disponible": false }
+    "audio": { "fichier": "audio/metalmania.mp3", "disponible": true, "titreOriginal": "Metalmania", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 8,
     "titre": "No Reply",
     "artisteId": "kasper-vale",
     "playlistId": "slow-burn",
-    "dureeSecondes": 214,
+    "dureeSecondes": 145,
     "bpm": 118,
     "annee": 2022,
     "explicite": false,
@@ -117,14 +117,14 @@
     "ecoutes": 64210,
     "tags": ["rancœur", "rock", "batterie"],
     "ajouteLe": "2026-09-10",
-    "audio": { "fichier": "audio/08-no-reply.mp3", "disponible": false }
+    "audio": { "fichier": "audio/exhilarate.mp3", "disponible": true, "titreOriginal": "Exhilarate", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 9,
     "titre": "Heat Index",
     "artisteId": "halo-club",
     "playlistId": "slow-burn",
-    "dureeSecondes": 288,
+    "dureeSecondes": 190,
     "bpm": 128,
     "annee": 2025,
     "explicite": true,
@@ -132,14 +132,14 @@
     "ecoutes": 102480,
     "tags": ["énergie", "club", "basse"],
     "ajouteLe": "2026-09-10",
-    "audio": { "fichier": "audio/09-heat-index.mp3", "disponible": false }
+    "audio": { "fichier": "audio/metalmania.mp3", "disponible": true, "titreOriginal": "Metalmania", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 10,
     "titre": "Pressure Drop",
     "artisteId": "mira-sol",
     "playlistId": "slow-burn",
-    "dureeSecondes": 232,
+    "dureeSecondes": 145,
     "bpm": 120,
     "annee": 2026,
     "explicite": false,
@@ -147,14 +147,14 @@
     "ecoutes": 29870,
     "tags": ["tension", "électro", "montée"],
     "ajouteLe": "2026-11-21",
-    "audio": { "fichier": "audio/10-pressure-drop.mp3", "disponible": false }
+    "audio": { "fichier": "audio/exhilarate.mp3", "disponible": true, "titreOriginal": "Exhilarate", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 11,
     "titre": "Low Tide",
     "artisteId": "lune-basse",
     "playlistId": "salt-water",
-    "dureeSecondes": 280,
+    "dureeSecondes": 202,
     "bpm": 64,
     "annee": 2023,
     "explicite": false,
@@ -162,14 +162,14 @@
     "ecoutes": 132960,
     "tags": ["triste", "mer", "voix"],
     "ajouteLe": "2026-09-14",
-    "audio": { "fichier": "audio/11-low-tide.mp3", "disponible": false }
+    "audio": { "fichier": "audio/bittersweet.mp3", "disponible": true, "titreOriginal": "Bittersweet", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 12,
     "titre": "Postcards",
     "artisteId": "les-phares",
     "playlistId": "salt-water",
-    "dureeSecondes": 195,
+    "dureeSecondes": 185,
     "bpm": 76,
     "annee": 2021,
     "explicite": false,
@@ -177,14 +177,14 @@
     "ecoutes": 71530,
     "tags": ["souvenir", "acoustique", "lettre"],
     "ajouteLe": "2026-09-14",
-    "audio": { "fichier": "audio/12-postcards.mp3", "disponible": false }
+    "audio": { "fichier": "audio/disquiet.mp3", "disponible": true, "titreOriginal": "Disquiet", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 13,
     "titre": "Rain On Repeat",
     "artisteId": "mira-sol",
     "playlistId": "salt-water",
-    "dureeSecondes": 322,
+    "dureeSecondes": 202,
     "bpm": 60,
     "annee": 2024,
     "explicite": false,
@@ -192,14 +192,14 @@
     "ecoutes": 118740,
     "tags": ["pluie", "piano", "lent"],
     "ajouteLe": "2026-09-16",
-    "audio": { "fichier": "audio/13-rain-on-repeat.mp3", "disponible": false }
+    "audio": { "fichier": "audio/bittersweet.mp3", "disponible": true, "titreOriginal": "Bittersweet", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 14,
     "titre": "Harbour Lights",
     "artisteId": "kasper-vale",
     "playlistId": "salt-water",
-    "dureeSecondes": 229,
+    "dureeSecondes": 185,
     "bpm": 70,
     "annee": 2022,
     "explicite": false,
@@ -207,14 +207,14 @@
     "ecoutes": 54390,
     "tags": ["port", "guitare", "soir"],
     "ajouteLe": "2026-09-16",
-    "audio": { "fichier": "audio/14-harbour-lights.mp3", "disponible": false }
+    "audio": { "fichier": "audio/disquiet.mp3", "disponible": true, "titreOriginal": "Disquiet", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 15,
     "titre": "Grey Sunday",
     "artisteId": "halo-club",
     "playlistId": "salt-water",
-    "dureeSecondes": 258,
+    "dureeSecondes": 202,
     "bpm": 66,
     "annee": 2026,
     "explicite": false,
@@ -222,14 +222,14 @@
     "ecoutes": 22410,
     "tags": ["dimanche", "gris", "ambient"],
     "ajouteLe": "2026-11-22",
-    "audio": { "fichier": "audio/15-grey-sunday.mp3", "disponible": false }
+    "audio": { "fichier": "audio/bittersweet.mp3", "disponible": true, "titreOriginal": "Bittersweet", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 16,
     "titre": "Overexposed",
     "artisteId": "halo-club",
     "playlistId": "high-noon",
-    "dureeSecondes": 208,
+    "dureeSecondes": 175,
     "bpm": 126,
     "annee": 2025,
     "explicite": false,
@@ -237,14 +237,14 @@
     "ecoutes": 201340,
     "tags": ["soleil", "club", "refrain"],
     "ajouteLe": "2026-09-20",
-    "audio": { "fichier": "audio/16-overexposed.mp3", "disponible": false }
+    "audio": { "fichier": "audio/newer-wave.mp3", "disponible": true, "titreOriginal": "Newer Wave", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 17,
     "titre": "Sugar Rush",
     "artisteId": "mira-sol",
     "playlistId": "high-noon",
-    "dureeSecondes": 182,
+    "dureeSecondes": 179,
     "bpm": 138,
     "annee": 2024,
     "explicite": true,
@@ -252,14 +252,14 @@
     "ecoutes": 176580,
     "tags": ["fête", "pop", "rapide"],
     "ajouteLe": "2026-09-20",
-    "audio": { "fichier": "audio/17-sugar-rush.mp3", "disponible": false }
+    "audio": { "fichier": "audio/neon-laser-horizon.mp3", "disponible": true, "titreOriginal": "Neon Laser Horizon", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 18,
     "titre": "Golden Hour Club",
     "artisteId": "nova-drive",
     "playlistId": "high-noon",
-    "dureeSecondes": 256,
+    "dureeSecondes": 175,
     "bpm": 120,
     "annee": 2023,
     "explicite": false,
@@ -267,14 +267,14 @@
     "ecoutes": 139900,
     "tags": ["coucher de soleil", "synthé", "danse"],
     "ajouteLe": "2026-09-22",
-    "audio": { "fichier": "audio/18-golden-hour-club.mp3", "disponible": false }
+    "audio": { "fichier": "audio/newer-wave.mp3", "disponible": true, "titreOriginal": "Newer Wave", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 19,
     "titre": "Jump The Line",
     "artisteId": "les-phares",
     "playlistId": "high-noon",
-    "dureeSecondes": 217,
+    "dureeSecondes": 179,
     "bpm": 142,
     "annee": 2025,
     "explicite": false,
@@ -282,14 +282,14 @@
     "ecoutes": 98120,
     "tags": ["énergie", "indie", "batterie"],
     "ajouteLe": "2026-09-22",
-    "audio": { "fichier": "audio/19-jump-the-line.mp3", "disponible": false }
+    "audio": { "fichier": "audio/neon-laser-horizon.mp3", "disponible": true, "titreOriginal": "Neon Laser Horizon", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 20,
     "titre": "Confetti Lungs",
     "artisteId": "kasper-vale",
     "playlistId": "high-noon",
-    "dureeSecondes": 191,
+    "dureeSecondes": 175,
     "bpm": 134,
     "annee": 2026,
     "explicite": false,
@@ -297,14 +297,14 @@
     "ecoutes": 41280,
     "tags": ["joie", "rock", "refrain"],
     "ajouteLe": "2026-11-23",
-    "audio": { "fichier": "audio/20-confetti-lungs.mp3", "disponible": false }
+    "audio": { "fichier": "audio/newer-wave.mp3", "disponible": true, "titreOriginal": "Newer Wave", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 21,
     "titre": "Paper Walls",
     "artisteId": "mira-sol",
     "playlistId": "soft-static",
-    "dureeSecondes": 310,
+    "dureeSecondes": 153,
     "bpm": 80,
     "annee": 2024,
     "explicite": false,
@@ -312,14 +312,14 @@
     "ecoutes": 112650,
     "tags": ["calme", "focus", "texture"],
     "ajouteLe": "2026-09-26",
-    "audio": { "fichier": "audio/21-paper-walls.mp3", "disponible": false }
+    "audio": { "fichier": "audio/morning.mp3", "disponible": true, "titreOriginal": "Morning", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 22,
     "titre": "Tape Hiss",
     "artisteId": "lune-basse",
     "playlistId": "soft-static",
-    "dureeSecondes": 264,
+    "dureeSecondes": 186,
     "bpm": 74,
     "annee": 2022,
     "explicite": false,
@@ -327,14 +327,14 @@
     "ecoutes": 67830,
     "tags": ["souffle", "lo-fi", "lecture"],
     "ajouteLe": "2026-09-26",
-    "audio": { "fichier": "audio/22-tape-hiss.mp3", "disponible": false }
+    "audio": { "fichier": "audio/evening.mp3", "disponible": true, "titreOriginal": "Evening", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 23,
     "titre": "Idle Hands",
     "artisteId": "halo-club",
     "playlistId": "soft-static",
-    "dureeSecondes": 362,
+    "dureeSecondes": 153,
     "bpm": 86,
     "annee": 2023,
     "explicite": false,
@@ -342,14 +342,14 @@
     "ecoutes": 58940,
     "tags": ["détente", "house", "long"],
     "ajouteLe": "2026-09-28",
-    "audio": { "fichier": "audio/23-idle-hands.mp3", "disponible": false }
+    "audio": { "fichier": "audio/morning.mp3", "disponible": true, "titreOriginal": "Morning", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 24,
     "titre": "Window Seat",
     "artisteId": "kasper-vale",
     "playlistId": "soft-static",
-    "dureeSecondes": 235,
+    "dureeSecondes": 186,
     "bpm": 78,
     "annee": 2025,
     "explicite": false,
@@ -357,14 +357,14 @@
     "ecoutes": 83170,
     "tags": ["voyage", "guitare", "travail"],
     "ajouteLe": "2026-09-28",
-    "audio": { "fichier": "audio/24-window-seat.mp3", "disponible": false }
+    "audio": { "fichier": "audio/evening.mp3", "disponible": true, "titreOriginal": "Evening", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 25,
     "titre": "Slow Kettle",
     "artisteId": "les-phares",
     "playlistId": "soft-static",
-    "dureeSecondes": 287,
+    "dureeSecondes": 153,
     "bpm": 72,
     "annee": 2026,
     "explicite": false,
@@ -372,14 +372,14 @@
     "ecoutes": 19560,
     "tags": ["matin", "acoustique", "douceur"],
     "ajouteLe": "2026-11-24",
-    "audio": { "fichier": "audio/25-slow-kettle.mp3", "disponible": false }
+    "audio": { "fichier": "audio/morning.mp3", "disponible": true, "titreOriginal": "Morning", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 26,
     "titre": "Side B",
     "artisteId": "les-phares",
     "playlistId": "old-tapes",
-    "dureeSecondes": 224,
+    "dureeSecondes": 218,
     "bpm": 96,
     "annee": 2020,
     "explicite": false,
@@ -387,14 +387,14 @@
     "ecoutes": 126470,
     "tags": ["cassette", "indie", "souvenir"],
     "ajouteLe": "2026-10-02",
-    "audio": { "fichier": "audio/26-side-b.mp3", "disponible": false }
+    "audio": { "fichier": "audio/night-in-venice.mp3", "disponible": true, "titreOriginal": "Night in Venice", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 27,
     "titre": "VHS Summer",
     "artisteId": "nova-drive",
     "playlistId": "old-tapes",
-    "dureeSecondes": 271,
+    "dureeSecondes": 203,
     "bpm": 104,
     "annee": 2021,
     "explicite": false,
@@ -402,14 +402,14 @@
     "ecoutes": 109820,
     "tags": ["été", "rétro", "synthé"],
     "ajouteLe": "2026-10-02",
-    "audio": { "fichier": "audio/27-vhs-summer.mp3", "disponible": false }
+    "audio": { "fichier": "audio/almost-new.mp3", "disponible": true, "titreOriginal": "Almost New", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 28,
     "titre": "Polaroid Blur",
     "artisteId": "lune-basse",
     "playlistId": "old-tapes",
-    "dureeSecondes": 198,
+    "dureeSecondes": 218,
     "bpm": 88,
     "annee": 2019,
     "explicite": false,
@@ -417,14 +417,14 @@
     "ecoutes": 76300,
     "tags": ["photo", "flou", "dream pop"],
     "ajouteLe": "2026-10-05",
-    "audio": { "fichier": "audio/28-polaroid-blur.mp3", "disponible": false }
+    "audio": { "fichier": "audio/night-in-venice.mp3", "disponible": true, "titreOriginal": "Night in Venice", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 29,
     "titre": "Rewind",
     "artisteId": "mira-sol",
     "playlistId": "old-tapes",
-    "dureeSecondes": 249,
+    "dureeSecondes": 203,
     "bpm": 100,
     "annee": 2022,
     "explicite": false,
@@ -432,14 +432,14 @@
     "ecoutes": 91540,
     "tags": ["enfance", "électro", "boucle"],
     "ajouteLe": "2026-10-05",
-    "audio": { "fichier": "audio/29-rewind.mp3", "disponible": false }
+    "audio": { "fichier": "audio/almost-new.mp3", "disponible": true, "titreOriginal": "Almost New", "auteur": "Kevin MacLeod" }
   },
   {
     "id": 30,
     "titre": "Answering Machine",
     "artisteId": "halo-club",
     "playlistId": "old-tapes",
-    "dureeSecondes": 216,
+    "dureeSecondes": 218,
     "bpm": 92,
     "annee": 2026,
     "explicite": false,
@@ -447,6 +447,6 @@
     "ecoutes": 24930,
     "tags": ["répondeur", "voix", "rétro"],
     "ajouteLe": "2026-11-25",
-    "audio": { "fichier": "audio/30-answering-machine.mp3", "disponible": false }
+    "audio": { "fichier": "audio/night-in-venice.mp3", "disponible": true, "titreOriginal": "Night in Venice", "auteur": "Kevin MacLeod" }
   }
 ]

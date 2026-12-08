@@ -48,7 +48,9 @@ async function loadData() {
           explicit: m.explicite,
           favorite: m.coupDeCoeur,
           plays: m.ecoutes,
-          tags: m.tags
+          tags: m.tags,
+          audio: m.audio && m.audio.disponible ? m.audio.fichier : null,
+          credit: m.audio && m.audio.titreOriginal ? { title: m.audio.titreOriginal, author: m.audio.auteur } : null
         }))
     }));
 }
