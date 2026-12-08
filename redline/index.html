@@ -28,11 +28,11 @@
     <a href="#/" class="nav__logo" aria-label="Red Line, accueil">
       <span class="nav__mark" aria-hidden="true"></span>Red Line
     </a>
-    <form class="search" role="search">
-      <label for="search-input" class="visually-hidden">Chercher une humeur, un titre ou un artiste</label>
-      <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
-      <input id="search-input" type="search" placeholder="Humeur, titre, artiste" autocomplete="off">
-    </form>
+    <!-- Pastille d'humeur : montre l'émotion choisie, mène au sélecteur -->
+    <button class="mood-chip" type="button" id="mood-chip" aria-label="Choisir ton humeur">
+      <i class="ph ph-smiley" id="mood-chip-icon" aria-hidden="true"></i>
+      <span id="mood-chip-label">Ton humeur</span>
+    </button>
   </header>
 
   <!-- ============ ACCUEIL ============ -->
@@ -53,9 +53,12 @@
       </a>
     </section>
 
-    <section class="moods" aria-labelledby="t-moods" data-reveal>
-      <h2 id="t-moods" class="section__title">Ton humeur</h2>
-      <div class="moods__list" id="mood-list" role="group" aria-labelledby="t-moods"></div>
+    <section class="moods" id="moods" aria-labelledby="t-moods" data-reveal>
+      <div class="section__head">
+        <h2 id="t-moods" class="section__title" tabindex="-1">Comment tu te sens ?</h2>
+        <button class="moods__reset" type="button" id="mood-reset" hidden>Toutes les humeurs</button>
+      </div>
+      <div class="moods__grid" id="mood-list" role="group" aria-labelledby="t-moods"></div>
     </section>
 
     <section class="section" aria-labelledby="t-sugg" data-reveal>
@@ -71,7 +74,7 @@
         <li class="skeleton" aria-hidden="true"></li>
         <li class="skeleton" aria-hidden="true"></li>
       </ol>
-      <p class="empty" id="sugg-empty" hidden>Aucun morceau ne correspond. Essaie « calme », « colère » ou « nuit ».</p>
+      <p class="empty" id="sugg-empty" hidden>Aucun morceau pour cette humeur pour l’instant.</p>
       <nav class="pager" id="sugg-pager" aria-label="Pages de la sélection"></nav>
     </section>
 
@@ -115,7 +118,6 @@
         <p class="detail__meta" id="detail-meta"></p>
         <div class="detail__actions">
           <button class="btn btn--primary" type="button" id="detail-play"><i class="ph-fill ph-play" aria-hidden="true"></i>Lire</button>
-          <div class="eq" id="detail-eq" aria-hidden="true"></div>
         </div>
       </div>
     </div>
@@ -131,6 +133,7 @@
         <p class="player__title" id="player-title">Titre</p>
         <p class="player__artist" id="player-artist">Artiste</p>
       </div>
+      <div class="eq player__eq" id="player-eq" aria-hidden="true"></div>
       <div class="player__ctrl">
         <button id="btn-prev" aria-label="Morceau précédent"><i class="ph-fill ph-skip-back" aria-hidden="true"></i></button>
         <button id="btn-play" class="play" aria-label="Pause">

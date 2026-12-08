@@ -126,21 +126,20 @@ h1, h2, h3, p { margin: 0; }
 .nav__logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -.02em; }
 .nav__mark { width: 18px; height: 3px; border-radius: 2px; background: var(--accent); }
 
-.search {
-  display: flex; align-items: center; gap: 8px;
-  width: min(320px, 58vw); height: 40px; padding: 0 14px;
+/* Pastille d'humeur (remplace la recherche) */
+.mood-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  max-width: 58vw; height: 40px; padding: 0 16px 0 12px;
   border: 1px solid var(--line); border-radius: 999px;
   background: var(--surface);
-  transition: border-color 200ms ease;
+  font-size: 15px; font-weight: 500; white-space: nowrap;
+  transition: border-color 200ms ease, background 200ms ease, color 200ms ease, scale var(--dur-press) var(--ease-out);
 }
-.search:focus-within { border-color: var(--accent); }
-.search i { color: var(--muted); font-size: 17px; }
-.search input {
-  flex: 1; min-width: 0; height: 100%;
-  border: 0; background: none; outline: none;
-  color: var(--text); font: inherit; font-size: 15px;
-}
-.search input::placeholder { color: var(--muted); }
+.mood-chip span { overflow: hidden; text-overflow: ellipsis; }
+.mood-chip i { flex: none; font-size: 19px; color: var(--muted); transition: color 200ms ease; }
+.mood-chip:active { scale: .97; }
+.mood-chip.is-set { border-color: var(--accent); }
+.mood-chip.is-set i { color: var(--accent); }
 
 /* ---------- Pochettes en bichromie (photo N&B teintée de rouge) ---------- */
 .cover {
@@ -202,25 +201,38 @@ h1, h2, h3, p { margin: 0; }
 [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out); }
 [data-reveal].is-visible { opacity: 1; transform: none; }
 
-/* ---------- Humeurs : pastilles qui filtrent ---------- */
-.moods { padding-top: 8px; }
-.moods__list {
-  display: flex; gap: 8px;
-  overflow-x: auto; scroll-snap-type: x mandatory;
-  margin: 0 calc(var(--gutter) * -1); padding: 2px var(--gutter) 8px;
-  scrollbar-width: none;
+/* ---------- Sélecteur d'émotion : 6 cartes avec icône ---------- */
+.moods { padding-top: 8px; scroll-margin-top: calc(var(--nav-h) + 8px); }
+.moods .section__head { flex-wrap: wrap; column-gap: 16px; }
+.moods__reset {
+  margin-bottom: 20px; white-space: nowrap;
+  padding: 0; border: 0; background: none;
+  color: var(--muted); font-size: 14px; font-weight: 500;
+  text-decoration: underline; text-underline-offset: 3px;
 }
-.moods__list::-webkit-scrollbar { display: none; }
+.moods__reset:hover { color: var(--text); }
+.moods__grid {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 620px) { .moods__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1080px) { .moods__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .mood {
-  flex: none; scroll-snap-align: start;
-  height: 40px; padding: 0 16px;
-  border: 1px solid var(--line); border-radius: 999px;
+  display: grid; align-content: start; justify-items: start; gap: 2px;
+  min-height: 112px; padding: 14px 14px 12px;
+  border: 1px solid var(--line); border-radius: var(--r-cover);
   background: var(--surface);
-  font-size: 15px; font-weight: 500;
+  text-align: left;
   transition: background 200ms ease, color 200ms ease, border-color 200ms ease, scale var(--dur-press) var(--ease-out);
 }
 .mood:active { scale: .97; }
-.mood[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.mood__icon { margin-bottom: 14px; font-size: 30px; color: var(--accent); }
+.mood__name { font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
+.mood__meta { font-size: 13px; color: var(--muted); }
+.mood[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.mood[aria-pressed="true"] .mood__icon,
+.mood[aria-pressed="true"] .mood__meta { color: inherit; }
+.mood[aria-pressed="true"] .mood__meta { opacity: .85; }
 
 /* ---------- Liste de morceaux ---------- */
 .tracklist { display: grid; }
@@ -331,8 +343,15 @@ h1, h2, h3, p { margin: 0; }
 .detail__meta { font-family: var(--f-mono); font-size: 13px; color: var(--muted); }
 .detail__actions { display: flex; align-items: center; gap: 20px; margin-top: 6px; }
 
-/* Égaliseur : petit, à côté du bouton Lire */
-.eq { display: flex; align-items: flex-end; gap: 3px; height: 28px; width: 120px; }
+/* Égaliseur : dans le lecteur, entre le titre et les boutons */
+.eq { display: flex; align-items: flex-end; gap: 2px; height: 26px; width: 64px; }
+.player__eq { grid-area: eq; }
+/* Très petit écran : pas la place, on le cache et on retire sa colonne */
+@media (max-width: 479px) {
+  .player__eq { display: none; }
+  .player .player__inner { grid-template-columns: 48px minmax(0, 1fr) auto; grid-template-areas: "cover info ctrl" "prog prog prog"; }
+}
+@media (min-width: 860px) { .eq { gap: 3px; width: 104px; } }
 .eq i {
   flex: 1; height: 100%;
   border-radius: 1px;
@@ -353,12 +372,12 @@ h1, h2, h3, p { margin: 0; }
 @keyframes playerIn { from { transform: translateY(100%); } }
 .player__inner {
   display: grid; align-items: center; gap: 6px 14px;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
-  grid-template-areas: "cover info ctrl" "prog prog prog";
+  grid-template-columns: 48px minmax(0, 1fr) auto auto;
+  grid-template-areas: "cover info eq ctrl" "prog prog prog prog";
   max-width: 1280px; margin: 0 auto; padding: 10px var(--gutter) 12px;
 }
 @media (min-width: 860px) {
-  .player__inner { grid-template-columns: 48px minmax(0, 1fr) auto minmax(0, 1.3fr); grid-template-areas: "cover info ctrl prog"; gap: 18px; }
+  .player__inner { grid-template-columns: 48px minmax(0, 1fr) auto auto minmax(0, 1.3fr); grid-template-areas: "cover info eq ctrl prog"; gap: 18px; }
 }
 .player__cover { grid-area: cover; width: 48px; height: 48px; border-radius: 6px; }
 .player__info { grid-area: info; min-width: 0; }

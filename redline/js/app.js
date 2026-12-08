@@ -29,7 +29,6 @@ loadData().then(() => {
   const toSec = (d) => { const [m, s] = d.split(":").map(Number); return m * 60 + s; };
   const toTime = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
   const pad = (n) => String(n).padStart(2, "0");
-  const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   /* ["RED", "LINE", "SESSION"] -> "Red Line Session" */
   const nice = (lines) => lines.join(" ").toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
@@ -72,34 +71,62 @@ loadData().then(() => {
   $("#hero-cover").src = featured.image;
   $("#hero-caption").textContent = `${nice(featured.title)}, ${featured.mood.toLowerCase()}`;
   $("#hero-cta").href = $("#hero-media").href = `#/playlist/${featured.id}`;
-  $("#hero-moods").addEventListener("click", () => {
-    $(".moods").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
-    $("#mood-list .mood").focus({ preventScroll: true });
-  });
-
-  /* ================= HUMEURS (filtre) ================= */
+  /* ================= SÉLECTEUR D'ÉMOTION ================= */
+  /* Une carte par humeur (icône définie dans playlists.json). Un clic choisit
+     l'émotion et filtre « Pour toi », un 2e clic sur la même carte la retire. */
   let activeMood = "";
-  $("#mood-list").innerHTML = [`<button type="button" class="mood" data-mood="" aria-pressed="true">Toutes</button>`]
-    .concat(PLAYLISTS.map((p) => `<button type="button" class="mood" data-mood="${esc(p.mood)}" aria-pressed="false">${esc(p.mood)}</button>`))
-    .join("");
-  $("#mood-list").addEventListener("click", (e) => {
-    const b = e.target.closest(".mood");
-    if (!b) return;
-    activeMood = b.dataset.mood;
-    document.querySelectorAll("#mood-list .mood").forEach((m) => m.setAttribute("aria-pressed", String(m === b)));
+
+  $("#mood-list").innerHTML = PLAYLISTS.map((p) => `
+    <button type="button" class="mood" data-mood="${esc(p.mood)}" data-icon="${esc(p.icon)}" aria-pressed="false">
+      <i class="ph ph-${esc(p.icon)} mood__icon" aria-hidden="true"></i>
+      <span class="mood__name">${esc(p.mood)}</span>
+      <span class="mood__meta">${esc(nice(p.title))}</span>
+    </button>`).join("");
+
+  function setMood(mood) {
+    activeMood = mood;
+    document.querySelectorAll("#mood-list .mood").forEach((b) => {
+      const on = b.dataset.mood === mood;
+      b.setAttribute("aria-pressed", String(on));
+      b.querySelector(".mood__icon").className = `${on ? "ph-fill" : "ph"} ph-${b.dataset.icon} mood__icon`;
+    });
+    const p = PLAYLISTS.find((x) => x.mood === mood);
+    $("#mood-chip-icon").className = p ? `ph-fill ph-${p.icon}` : "ph ph-smiley";
+    $("#mood-chip-label").textContent = p ? p.mood : "Ton humeur";
+    $("#mood-chip").classList.toggle("is-set", Boolean(p));
+    $("#mood-chip").setAttribute("aria-label", p ? `Humeur choisie : ${p.mood}. Changer d'humeur` : "Choisir ton humeur");
+    $("#mood-reset").hidden = !p;
     suggPage = 0;
     renderSuggestions();
+  }
+
+  $("#mood-list").addEventListener("click", (e) => {
+    const b = e.target.closest(".mood");
+    if (b) setMood(b.dataset.mood === activeMood ? "" : b.dataset.mood);
   });
+  $("#mood-reset").addEventListener("click", () => setMood(""));
+
+  /* Pastille du haut et bouton « Choisir une humeur » : mènent au sélecteur */
+  function goToMoods() {
+    const show = () => {
+      $("#moods").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+      $("#t-moods").focus({ preventScroll: true });
+    };
+    if ($("#view-home").hidden) {
+      /* On attend que le routeur ait réaffiché l'accueil (il remonte en haut de page) */
+      window.addEventListener("hashchange", () => setTimeout(show, 0), { once: true });
+      location.hash = "#/";
+    } else show();
+  }
+  $("#mood-chip").addEventListener("click", goToMoods);
+  $("#hero-moods").addEventListener("click", goToMoods);
 
   /* ================= SÉLECTION « POUR TOI » ================= */
   const PER_PAGE = 5;
   let suggPage = 0;
-  let query = "";
   let suggTracks = [];
 
-  const matchTrack = (t) =>
-    (!activeMood || t.mood === activeMood) &&
-    (!query || [t.title, t.mood, artistById[t.artist].name, ...t.tags].some((s) => norm(s).includes(query)));
+  const matchTrack = (t) => !activeMood || t.mood === activeMood;
 
   function renderSuggestions() {
     suggTracks = ALL_TRACKS.filter(matchTrack).sort(bySuggestion);
@@ -160,16 +187,6 @@ loadData().then(() => {
       </a></li>`).join("");
   }
 
-  /* ================= RECHERCHE ================= */
-  $(".search").addEventListener("submit", (e) => e.preventDefault());
-  $("#search-input").addEventListener("input", (e) => {
-    if (!$("#view-detail").hidden) location.hash = "#/";
-    query = norm(e.target.value.trim());
-    suggPage = 0;
-    renderSuggestions();
-    renderGrids(gridOrder.filter((p) => !query || [p.mood, ...p.title, ...p.tags].some((s) => norm(s).includes(query))));
-  });
-
   /* Lien d'évitement : le # de l'URL sert au routeur, on déplace donc le focus en JS */
   $(".skip-link").addEventListener("click", (e) => {
     e.preventDefault();
@@ -183,8 +200,8 @@ loadData().then(() => {
 
   function buildEq(seed) {
     const r = seeded(seed);
-    $("#detail-eq").innerHTML = Array.from({ length: EQ_BARS }, () => "<i></i>").join("");
-    eqBars = [...$("#detail-eq").children].map((el) => {
+    $("#player-eq").innerHTML = Array.from({ length: EQ_BARS }, () => "<i></i>").join("");
+    eqBars = [...$("#player-eq").children].map((el) => {
       const base = 28 + r() * 62;
       el.style.transform = `scaleY(${base / 100})`;
       return { el, base, cur: base, phase: r() * Math.PI * 2, speed: 1.5 + r() * 3 };
@@ -216,7 +233,6 @@ loadData().then(() => {
     $("#detail-meta").textContent = `${tracks.length} titres, ${minutes(tracks)} min`;
     $("#detail-tracks").innerHTML = tracks.map((t, i) =>
       trackRow(t, i + 1, kind === "playlist" ? artistById[t.artist].name : t.mood)).join("");
-    buildEq(id);
     document.title = `${title.join(" ")} | Red Line`;
     markPlaying();
   }
@@ -224,10 +240,10 @@ loadData().then(() => {
   bindList($("#detail-tracks"), () => detailTracks);
   $("#detail-play").addEventListener("click", () => player.load(detailTracks, 0));
 
-  /* Égaliseur : bouge quand ça joue, reste figé sinon (et avec « réduire les animations »).
+  /* Égaliseur du lecteur : bouge quand ça joue, reste figé sinon (et avec « réduire les animations »).
      On anime scaleY (GPU) et on lisse vers la cible pour éviter le scintillement. */
   function animateEq(now) {
-    if (player.playing && !reduceMotion() && !$("#view-detail").hidden) {
+    if (player.playing && !reduceMotion() && eqBars.length) {
       const t = now / 1000;
       for (const b of eqBars) {
         const target = Math.min(100, b.base * (0.55 + 0.45 * Math.abs(Math.sin(t * b.speed + b.phase))) + Math.random() * 8);
@@ -298,6 +314,7 @@ loadData().then(() => {
         audio.removeAttribute("src");
         audio.load();
       }
+      buildEq(String(t.id)); /* chaque morceau a sa propre silhouette d'égaliseur */
       this.render();
     },
     play() {

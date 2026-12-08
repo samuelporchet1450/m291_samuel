@@ -33,6 +33,7 @@ async function loadData() {
       id: p.id,
       title: p.titre,
       mood: p.humeur,
+      icon: p.icone,
       tags: p.tags,
       desc: p.description,
       image: p.image,
