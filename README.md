@@ -1,49 +1,131 @@
-# M291 — Samuel
-Je suis Sam, j'ai 105 kilos bench et je suis **médiamaticien** en 3e année.
+# Red Line
 
-## Ce que je veux apprendre
-- des techniques sur **Photoshop**
-- perfectionner ma capacité à m'exprimer envers l'**IA**
-- faire de **bons sites**
+Pour Noah, 19 ans, apprenti qui écoute de la musique dans le train : trouver en deux gestes une playlist qui colle à son humeur, sans réfléchir à un artiste.
 
-## Mon projet : Red Line
-Une appli pour trouver une **playlist selon son humeur** : on choisit comment on se sent, Red Line trouve la musique.
-- App (s09–s13) : [`app/`](app) · Brief : [`brief.md`](brief.md) · Dossier design (note 1) : [`design/`](design)
-- Prototypes des 3 directions artistiques : [`redline/`](redline) et [`Redline-backups/`](Redline-backups)
+Site : https://À-COMPLÉTER.mediamatique.ch
 
-## Déploiement Web
-- Site en ligne : [Consulter mon profil public](https://samuelporchet1450.github.io/m291_samuel/)
-- App Red Line : [samuelporchet1450.github.io/m291_samuel/app/](https://samuelporchet1450.github.io/m291_samuel/app/)
-- Exercices en ligne : [samuelporchet1450.github.io/m291_samuel/exercices/](https://samuelporchet1450.github.io/m291_samuel/exercices/)
+- Dossier design (note 1) : [`design/`](design) · Brief : [`brief.md`](brief.md)
+- Recherche UX : [`UX.md`](UX.md) · Tests : [`TESTS.md`](TESTS.md)
+- Ma page profil : [`profil.html`](profil.html)
 
-## Classeur
-| Dossier | Contenu |
-| :--- | :--- |
-| [`exercices/`](exercices) | Tous les exercices, semaine par semaine (s01 → s13) |
-| [`design/`](design) | Roast, persona, flow, wireframes, critique, audits d'accessibilité |
-| [`app/`](app) | Le projet Red Line : `index.html`, `style.css`, `app.js`, `data.json` |
-| [`revision/`](revision) | Fiches de révision de la théorie + tests blancs (note 2) + préparation de l'entretien (note 3) |
+## Écarts avec la maquette
 
-## Comment me trouver
-- GitHub : samuelporchet1450
+La maquette retenue dans le dossier design est la V3 « Mood map » ([`design/critique.md`](design/critique.md), code dans [`redline-versions/v3-mood-map/`](redline-versions/v3-mood-map)). Le site final (V4) s'en écarte volontairement :
 
-## Mes sites préférés
-- [youtube](https://www.youtube.com)
-- [pinterest](https://www.pinterest.com)
-- [purestream](https://www.purestream.club)
+| Écran | Dans la maquette | Sur le site | Pourquoi |
+| :--- | :--- | :--- | :--- |
+| Accueil, choix de l'humeur | Une carte à deux axes (énergie, luminosité) avec un point à glisser | Six grandes cartes d'émotion avec une icône chacune | Glisser un point précis au pouce, debout dans un train qui bouge, est difficile. Une carte se touche en un geste. |
+| Accueil, recherche | Barre de recherche en haut de page | Champ de recherche au-dessus de la liste « Pour toi », combiné avec le filtre d'humeur | Le résultat s'affiche juste sous le champ : Noah voit tout de suite l'effet de sa recherche. |
+| Toutes les pages, couleurs | Fond papier clair, une couleur vert acide | Rouge Red Line, thème clair le jour et sombre le soir (réglage du téléphone) | Noah écoute le soir dans sa chambre : il veut une interface sombre (persona, « attentes »). |
+| Détail playlist | Mini-carte des humeurs et statistiques (BPM moyen) | Pochette, description, nombre de titres et durée, liste des morceaux | Les statistiques n'aidaient pas à choisir. La liste des morceaux suffit. |
+| Proposer une playlist | Écran séparé : titre, humeur, deux curseurs, trois tags | Formulaire « Propose un morceau » en bas de l'accueil : titre, artiste, humeur | Moins de champs, donc moins d'abandon au téléphone. Pas besoin de changer d'écran. |
+| Lecteur | Lecture simulée | Vraie musique (licence libre), égaliseur animé dans le lecteur | Noah doit entendre quelque chose quand il touche « Lire ». |
 
-## Un film que j'aime
-J'aime *Fight Club* pour son histoire intense, son ambiance sombre et sa réflexion sur la société et l'identité.
+## Ce que j'ai ajouté
 
-## Journal d'Assistance IA (Note 3)
-1. **Exercices s01–s13, dossier design, app et révision.** Outil : **Claude (Claude Code)**. Prompt : « Réalise et publie tous les exercices du dossier (s01, s02…), puis fais un dossier de révision avec la théorie. » Anomalie détectée : les cartes ne s'élevaient pas au survol, parce que l'animation d'apparition (`animation-fill-mode: both`) bloquait le `transform`. Correction : passage à `backwards`.
-2. **Recherche et cartes (s11–s12).** Outil : Claude. Le code de la fiche e3-4 construisait les cartes avec `innerHTML`. Anomalie : une fiche contenant `<` casserait la carte, et la s11 interdit `innerHTML`. Correction : `createElement` + `textContent` dans `afficherLieux`.
-3. **Débogage (s03 et s13).** Outil : Claude. Anomalies : dans la setlist, `e.target` visait le `<span>` survolé et pas la ligne `<li>`, d'où la correction en `e.target.closest("li")`. Le fichier de départ e3-6 était abîmé (des commandes collées après `</html>`) : la liste de villes et le JS cachés dedans ont été récupérés.
+**1. Le sélecteur d'émotion à icônes**
+- *Ce que c'est :* six cartes (Nuit blanche, Colère froide, Mélancolie, Euphorie, Calme, Nostalgie), chacune avec une icône. Un toucher filtre la liste « Pour toi ». L'humeur choisie s'affiche aussi dans la pastille en haut de l'écran.
+- *Pourquoi pour Noah :* il pense en émotions, pas en genres musicaux (« je sais juste que je suis crevé »). Les cartes font plus de 100 px de haut : faciles à toucher d'une main.
+- *Où le voir :* accueil, section « Comment tu te sens ? ».
+
+**2. La vraie musique et l'égaliseur dans le lecteur**
+- *Ce que c'est :* 12 vrais morceaux (Kevin MacLeod, licence CC BY 4.0) jouent quand on touche un titre. Le lecteur reste en bas de l'écran, et un égaliseur bouge pendant la lecture.
+- *Pourquoi pour Noah :* le lecteur est sous son pouce. L'égaliseur lui confirme que « ça joue », même avec les écouteurs déjà dans les oreilles.
+- *Où le voir :* toucher n'importe quel morceau ; le lecteur apparaît en bas.
+
+**3. Des mots proposés quand rien n'est trouvé**
+- *Ce que c'est :* si la recherche ne trouve rien, le site propose « nuit », « calme » ou « colère », et un toucher lance la recherche.
+- *Pourquoi pour Noah :* il ne doit jamais rester bloqué devant un écran vide (variante d'échec de [`design/user-flow.md`](design/user-flow.md)).
+- *Où le voir :* taper un mot qui n'existe pas dans « Cherche un titre, un artiste ou une humeur ».
+
+**Alternative écartée :** la carte des humeurs à deux axes de la maquette V3 (un point à glisser entre « calme » et « énergique », « sombre » et « lumineux »). Je l'ai écartée parce qu'elle demande un geste précis et deux notions abstraites, alors que Noah utilise le site debout, d'une main, dans le train. Six cartes nommées se lisent et se touchent plus vite.
 
 ## Micro-interactions
-- Les boutons changent de couleur en douceur au survol et au clic. Ils disent : « ceci se clique, je vous ai entendu ».
-- Les cartes apparaissent en fondu, au chargement et à chaque recherche. Elles disent : « la liste a changé ».
-- Les messages d'erreur du formulaire apparaissent en fondu. Ils disent : « regardez ici, il y a quelque chose à corriger ».
+
+- **Carte d'émotion :** au toucher, elle passe en rouge et son icône se remplit, puis la liste se met à jour. Il dit : « ton humeur est prise en compte ».
+- **Boutons :** ils se tassent légèrement quand on appuie dessus. Il dit : « ton clic est bien reçu ».
+- **Lecteur :** il glisse depuis le bas de l'écran, le bouton ▶ devient ⏸ et l'égaliseur se met à bouger. Il dit : « la musique joue ».
+- **Erreurs du formulaire :** le message apparaît en fondu et le champ fautif est encadré. Il dit : « regarde ici, il y a quelque chose à corriger ».
+- **Sections de l'accueil :** elles apparaissent en fondu pendant qu'on fait défiler. Il dit : « il y a encore du contenu plus bas ».
+
+Avec le réglage « réduire les animations » du téléphone, les mouvements sont remplacés par de simples fondus.
+
+## Sources des icônes
+
+| Élément | Source | Licence |
+| :--- | :--- | :--- |
+| Icônes (dossier [`icones/`](icones)) | [Phosphor Icons](https://phosphoricons.com), version 2.1 | MIT |
+| Police Geist et Geist Mono (dossier [`fonts/`](fonts)) | [Vercel, Geist](https://vercel.com/font) | SIL Open Font License 1.1 |
+| Musique (dossier [`audio/`](audio)) | Kevin MacLeod, [incompetech.com](https://incompetech.com) | Creative Commons BY 4.0 (crédits en bas du site) |
+| Photos des pochettes et des artistes | [Unsplash](https://unsplash.com), servies par [Picsum](https://picsum.photos), mises en noir et blanc puis teintées en rouge | Licence Unsplash |
+
+Photos, une par une (auteur et page Unsplash) :
+
+| Utilisée pour | Auteur | Photo |
+| :--- | :--- | :--- |
+| Playlist Red Line Session | Calvin Chin | [unsplash.com/photos/LH9u2Us4T7A](https://unsplash.com/photos/LH9u2Us4T7A) |
+| Playlist Slow Burn Anger | Dyaa Eldin Moustafa | [unsplash.com/photos/mR_HR8NZwg8](https://unsplash.com/photos/mR_HR8NZwg8) |
+| Playlist Salt Water Blues | Taylor Jacobs | [unsplash.com/photos/J1EM-LnV-Eg](https://unsplash.com/photos/J1EM-LnV-Eg) |
+| Playlist High Noon Rush | David Marcu | [unsplash.com/photos/CaQ_KITtnVY](https://unsplash.com/photos/CaQ_KITtnVY) |
+| Playlist Soft Static Room | Logan Troxell | [unsplash.com/photos/DsQmBlbywJ8](https://unsplash.com/photos/DsQmBlbywJ8) |
+| Playlist Old Tapes Forever | Harman Abiwardani | [unsplash.com/photos/mU_aX6JBYmg](https://unsplash.com/photos/mU_aX6JBYmg) |
+| Artiste Nova Drive | Shannon Richards | [unsplash.com/photos/jJzmexjwfGE](https://unsplash.com/photos/jJzmexjwfGE) |
+| Artiste Lune Basse | Jared Erondu | [unsplash.com/photos/tY1QwoLAJQ4](https://unsplash.com/photos/tY1QwoLAJQ4) |
+| Artiste Kasper Vale | Cierra | [unsplash.com/photos/57vHdjeZ0yg](https://unsplash.com/photos/57vHdjeZ0yg) |
+| Artiste Mira Sol | Jeff Sheldon | [unsplash.com/photos/jTeQavJjBDs](https://unsplash.com/photos/jTeQavJjBDs) |
+| Artiste Les Phares | Barcelona | [unsplash.com/photos/o697BgRH_-M](https://unsplash.com/photos/o697BgRH_-M) |
+| Artiste Halo Club | Jay Wennington | [unsplash.com/photos/yIDqQ15KgRI](https://unsplash.com/photos/yIDqQ15KgRI) |
+
+Les titres des morceaux et les noms d'artistes affichés sur le site sont inventés.
+
+## Journal IA
+
+Outil : Claude (Claude Code). Chaque entrée : le prompt, ce que l'IA a fait, ce que j'ai remarqué en relisant, ce que j'ai corrigé.
+
+**1. Sélecteur d'émotion**
+- **Prompt :** « À la place du champ de saisie pour la recherche de musique, tu pourrais faire un sélecteur d'émotion, avec des emoji ou un truc comme ça ? »
+- **Résultat de l'IA :** six cartes d'émotion avec des icônes, et une pastille d'humeur dans la barre du haut.
+- **Ce que j'ai remarqué :** le lien « Toutes les humeurs » passait sur deux lignes, et la recherche avait disparu alors que le cahier des charges en demande une.
+- **Correction :** À COMPLÉTER (ce que tu as changé toi-même, et dans quel fichier).
+
+**2. Égaliseur**
+- **Prompt :** « Tu pourrais déplacer ça (l'égaliseur) dans le player qui s'affiche quand on lance une musique ? »
+- **Résultat de l'IA :** l'égaliseur passe de la page playlist au lecteur du bas, avec une forme différente par morceau.
+- **Ce que j'ai remarqué :** sur un petit téléphone, il n'y avait plus la place pour le titre du morceau.
+- **Correction :** À COMPLÉTER (par exemple : l'égaliseur est caché sous 480 px de large, `css/style.css`).
+
+**3. Humeur répétée sur chaque ligne**
+- **Prompt :** « Tu pourrais enlever le [style de musique] répété 5 fois sur chaque ligne, et le mettre une seule fois en haut de la section ? »
+- **Résultat de l'IA :** quand une humeur est choisie, elle s'affiche une fois en haut (« Mélancolie, 5 morceaux ») et disparaît des lignes.
+- **Ce que j'ai remarqué :** la même répétition existait sur la page d'une playlist.
+- **Correction :** À COMPLÉTER (par exemple : la classe `is-one-mood` dans `js/app.js` et `css/style.css`).
+
+## État du projet
+
+Mis à jour le 15.12.2026.
+
+| Exigence | État |
+| :--- | :--- |
+| `data.json` de 30 morceaux, chargé par `fetch` | Fait |
+| Recherche, filtre par humeur, message quand rien n'est trouvé | Fait |
+| Formulaire validé, erreurs dans `#erreurs` | Fait |
+| Micro-interactions, lisible à 390 px, icônes SVG | Fait |
+| États chargement, liste vide, erreur | Fait |
+| `UX.md` | Parties 1 à 3 faites, parties 4 et 5 après le test croisé |
+| `TESTS.md` | Plan de test fait, test croisé à faire |
+| Site publié sur mediamatique.ch | À faire |
+| Dossier `release/` | Dernière séance |
 
 ---
-_Environnement de travail local configuré avec succès dans Visual Studio Code._
+
+## Le reste du dépôt
+
+| Dossier | Contenu |
+| :--- | :--- |
+| [`exercices/`](exercices) | Tous les exercices, semaine par semaine (s01 à s13) |
+| [`design/`](design) | Persona, flow, wireframes, critique, audits d'accessibilité (note 1) |
+| [`app/`](app) | L'app Red Line faite pendant les cours s09 à s13 |
+| [`redline-versions/`](redline-versions) | Les trois directions artistiques (V1 à V3) |
+| [`revision/`](revision) | Fiches de révision, tests blancs (note 2), préparation de l'entretien (note 3) |
+
+**À propos de moi :** Sam, médiamaticien en 3e année. Je veux apprendre des techniques sur Photoshop, mieux m'exprimer avec l'IA et faire de bons sites. GitHub : samuelporchet1450.
