@@ -10,4 +10,4 @@
 Outil de contrôle hors-ligne : [`controle-json.html`](controle-json.html).
 Pour les tests de la s11 : [`vide.json`](vide.json).
 
-> Version finale corrigée : `1-la-pile-cassee/brocante.json`.
+> Version finale corrigée : `1-la-pile-cassee/brocante.json`. Fichier de départ (cassé, volontairement) : `1-la-pile-cassee/brocante-depart.json`.
