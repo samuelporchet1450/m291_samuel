@@ -16,13 +16,15 @@ Interdits : `update`, `fix`, `ok`, `test`, `wip`, `version finale`.
 ## 2. Structure des dossiers
 ```
 m291_samuel/
-├── index.html          page de profil (GitHub Pages)
+├── index.html          Red Line (le projet), avec css/, js/, icones/, fonts/, audio/
+├── data.json           les 30 morceaux (+ playlists.json, artistes.json)
+├── profil.html         page de profil
 ├── README.md           présentation + journal IA
 ├── design/             persona, flow, brief, wireframes, 3 designs
 ├── depart/             fichiers fournis par l'enseignant·e, jamais modifiés
 ├── images/             images optimisées (noms en minuscules, sans espaces)
 ├── exercices/sNN/      un dossier par semaine
-└── redline/            le projet
+└── redline-versions/   les anciennes versions de Red Line (V1 à V3)
 ```
 Noms de fichiers : minuscules, tirets, pas d'accents ni d'espaces (`carte-playlist.html`).
 

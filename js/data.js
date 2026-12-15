@@ -1,9 +1,9 @@
 /* =========================================================
    RED LINE : chargement des données
-   Le contenu vit dans les fichiers JSON du dossier data/ :
-   - data/data.json      : les 30 morceaux
-   - data/playlists.json : les 6 playlists (une par humeur)
-   - data/artistes.json  : les 6 artistes
+   Le contenu vit dans trois fichiers JSON, à la racine du site :
+   - data.json      : les 30 morceaux (les fiches)
+   - playlists.json : les 6 playlists (une par humeur)
+   - artistes.json  : les 6 artistes
    loadData() les lit et les convertit au format utilisé par app.js.
    ========================================================= */
 
@@ -18,9 +18,9 @@ async function loadData() {
   };
 
   const [morceaux, playlists, artistes] = await Promise.all([
-    get("data/data.json"),
-    get("data/playlists.json"),
-    get("data/artistes.json")
+    get("data.json"),
+    get("playlists.json"),
+    get("artistes.json")
   ]);
 
   const toTime = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;

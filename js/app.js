@@ -2,20 +2,24 @@
    RED LINE : logique de l'interface
    - Accueil : haut de page, humeurs, sélection paginée, playlists, artistes
    - Détail : playlist ou artiste (#/playlist/id, #/artist/id)
-   - Lecteur : lecture simulée (pas encore de fichiers audio)
+   - Recherche + filtre par humeur, formulaire « Propose un morceau »
+   - Lecteur : vraie musique (dossier audio/), lecture simulée en secours
    Les données viennent des fichiers JSON (voir js/data.js).
    ========================================================= */
 
-/* Si les JSON ne se chargent pas (site ouvert en double-clic, fichier
-   manquant ou erreur de syntaxe), on l'affiche au lieu d'une page vide. */
+/* Si les JSON ne se chargent pas (réseau coupé dans le train, fichier
+   manquant), on le dit clairement au lieu d'une page vide. */
 function showLoadError(err) {
-  console.error(err);
+  console.warn("Red Line : données non chargées.", err);
   document.body.classList.add("load-failed");
-  const box = document.createElement("p");
+  const box = document.createElement("div");
   box.className = "load-error";
-  box.textContent = `Impossible de charger les données (${err.message}). ` +
-    "Ouvre le site avec un serveur local (static-server.ps1 ou Live Server), pas en double-cliquant sur index.html.";
-  document.body.prepend(box);
+  box.setAttribute("role", "alert");
+  box.innerHTML = '<i class="ico ic-warning" aria-hidden="true"></i>' +
+    "<p>Impossible de charger les playlists. Vérifie ta connexion, puis réessaie.</p>" +
+    '<button class="btn btn--primary" type="button">Réessayer</button>';
+  box.querySelector("button").addEventListener("click", () => location.reload());
+  document.querySelector("main").prepend(box);
 }
 
 loadData().then(() => {
@@ -33,7 +37,7 @@ loadData().then(() => {
   /* ["RED", "LINE", "SESSION"] -> "Red Line Session" */
   const nice = (lines) => lines.join(" ").toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
   const badges = (t) => (t.explicit ? '<abbr class="badge" title="Paroles explicites">E</abbr>' : "") +
-    (t.favorite ? '<i class="ph-fill ph-heart fav" title="Coup de cœur" aria-label="Coup de cœur"></i>' : "");
+    (t.favorite ? '<i class="ico ic-heart fav" title="Coup de cœur" role="img" aria-label="Coup de cœur"></i>' : "");
   const minutes = (tracks) => Math.round(tracks.reduce((s, t) => s + t.secs, 0) / 60);
 
   /* Chaque morceau connaît sa playlist, pour l'afficher et reconstruire la file */
@@ -78,7 +82,7 @@ loadData().then(() => {
 
   $("#mood-list").innerHTML = PLAYLISTS.map((p) => `
     <button type="button" class="mood" data-mood="${esc(p.mood)}" data-icon="${esc(p.icon)}" aria-pressed="false">
-      <i class="ph ph-${esc(p.icon)} mood__icon" aria-hidden="true"></i>
+      <i class="ico ic-${esc(p.icon)} mood__icon" aria-hidden="true"></i>
       <span class="mood__name">${esc(p.mood)}</span>
       <span class="mood__meta">${esc(nice(p.title))}</span>
     </button>`).join("");
@@ -88,10 +92,10 @@ loadData().then(() => {
     document.querySelectorAll("#mood-list .mood").forEach((b) => {
       const on = b.dataset.mood === mood;
       b.setAttribute("aria-pressed", String(on));
-      b.querySelector(".mood__icon").className = `${on ? "ph-fill" : "ph"} ph-${b.dataset.icon} mood__icon`;
+      b.querySelector(".mood__icon").className = `ico ic-${b.dataset.icon}${on ? "-fill" : ""} mood__icon`;
     });
     const p = PLAYLISTS.find((x) => x.mood === mood);
-    $("#mood-chip-icon").className = p ? `ph-fill ph-${p.icon}` : "ph ph-smiley";
+    $("#mood-chip-icon").className = p ? `ico ic-${p.icon}-fill` : "ico ic-smiley";
     $("#mood-chip-label").textContent = p ? p.mood : "Ton humeur";
     $("#mood-chip").classList.toggle("is-set", Boolean(p));
     $("#mood-chip").setAttribute("aria-label", p ? `Humeur choisie : ${p.mood}. Changer d'humeur` : "Choisir ton humeur");
@@ -126,7 +130,34 @@ loadData().then(() => {
   let suggPage = 0;
   let suggTracks = [];
 
-  const matchTrack = (t) => !activeMood || t.mood === activeMood;
+  let query = "";
+
+  /* Recherche sans tenir compte des majuscules, des accents ni des espaces en trop :
+     « COLERE  » trouve « Colère froide ». */
+  const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  const matchTrack = (t) => {
+    if (activeMood && t.mood !== activeMood) return false;
+    if (!query) return true;
+    const haystack = norm([t.title, artistById[t.artist].name, t.mood, ...t.tags].join(" "));
+    return query.split(/\s+/).every((word) => haystack.includes(word));
+  };
+
+  $("#search").addEventListener("input", (e) => {
+    query = norm(e.target.value);
+    suggPage = 0;
+    renderSuggestions();
+  });
+  /* Entrée dans le champ : pas de rechargement de page */
+  $("#search-form").addEventListener("submit", (e) => e.preventDefault());
+
+  /* Mots proposés quand rien n'est trouvé : on retire l'humeur et on cherche le mot */
+  $("#sugg-empty").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-try]");
+    if (!b) return;
+    $("#search").value = b.dataset.try;
+    query = norm(b.dataset.try);
+    setMood("");
+  });
 
   function renderSuggestions() {
     suggTracks = ALL_TRACKS.filter(matchTrack).sort(bySuggestion);
@@ -137,11 +168,14 @@ loadData().then(() => {
     $("#sugg-list").innerHTML = suggTracks.slice(start, start + PER_PAGE)
       .map((t, i) => trackRow(t, start + i + 1, artistById[t.artist].name)).join("");
     $("#sugg-empty").hidden = suggTracks.length > 0;
-    $("#sugg-count").textContent = suggTracks.length ? `${suggTracks.length} morceaux` : "";
+    /* Humeur choisie : affichée une seule fois en haut, retirée des lignes */
+    $("#sugg-list").classList.toggle("is-one-mood", Boolean(activeMood));
+    $("#sugg-count").textContent = !suggTracks.length ? ""
+      : activeMood ? `${activeMood}, ${suggTracks.length} morceaux` : `${suggTracks.length} morceaux`;
     $("#sugg-pager").innerHTML = pages > 1 ? `
-      <button type="button" data-step="-1" aria-label="Page précédente" ${suggPage === 0 ? "disabled" : ""}><i class="ph ph-caret-left" aria-hidden="true"></i></button>
+      <button type="button" data-step="-1" aria-label="Page précédente" ${suggPage === 0 ? "disabled" : ""}><i class="ico ic-caret-left" aria-hidden="true"></i></button>
       <span class="pager__label">${suggPage + 1} sur ${pages}</span>
-      <button type="button" data-step="1" aria-label="Page suivante" ${suggPage === pages - 1 ? "disabled" : ""}><i class="ph ph-caret-right" aria-hidden="true"></i></button>` : "";
+      <button type="button" data-step="1" aria-label="Page suivante" ${suggPage === pages - 1 ? "disabled" : ""}><i class="ico ic-caret-right" aria-hidden="true"></i></button>` : "";
     markPlaying();
   }
 
@@ -231,6 +265,7 @@ loadData().then(() => {
     $("#detail-title").textContent = title.join(" ");
     $("#detail-desc").textContent = desc;
     $("#detail-meta").textContent = `${tracks.length} titres, ${minutes(tracks)} min`;
+    $("#detail-tracks").classList.toggle("is-one-mood", kind === "playlist");
     $("#detail-tracks").innerHTML = tracks.map((t, i) =>
       trackRow(t, i + 1, kind === "playlist" ? artistById[t.artist].name : t.mood)).join("");
     document.title = `${title.join(" ")} | Red Line`;
@@ -447,6 +482,64 @@ loadData().then(() => {
       `<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0</a>. ` +
       `Les titres et artistes affichés sur le site sont fictifs.`
     : "";
+
+  /* ================= FORMULAIRE « PROPOSE UN MORCEAU » ================= */
+  /* Validé en JavaScript : les erreurs s'écrivent dans #erreurs (jamais d'alert),
+     le champ fautif est encadré ET nommé dans le message (pas la couleur seule). */
+  const form = $("#propose-form");
+  const fields = { titre: $("#f-titre"), artiste: $("#f-artiste"), humeur: $("#f-humeur") };
+  PLAYLISTS.forEach((p) => fields.humeur.add(new Option(p.mood, p.mood)));
+
+  function validate() {
+    const errors = [];
+    const titre = fields.titre.value.trim();
+    if (!titre) errors.push(["titre", "Écris le titre du morceau."]);
+    else if (titre.length < 2) errors.push(["titre", "Le titre doit faire au moins 2 caractères."]);
+    else if (titre.length > 60) errors.push(["titre", "Le titre doit faire 60 caractères au plus."]);
+    if (!fields.artiste.value.trim()) errors.push(["artiste", "Écris le nom de l’artiste."]);
+    if (!fields.humeur.value) errors.push(["humeur", "Choisis une humeur dans la liste."]);
+    return errors;
+  }
+
+  /* Petite boîte de message (erreur ou confirmation), construite sans innerHTML
+     pour que le texte tapé par la personne reste du texte. */
+  function message(kind, icon, content) {
+    const box = document.createElement("div");
+    box.className = `form-msg form-msg--${kind}`;
+    const i = document.createElement("i");
+    i.className = `ico ${icon}`;
+    i.setAttribute("aria-hidden", "true");
+    box.append(i, content);
+    return box;
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const errors = validate();
+    const bad = new Set(errors.map(([name]) => name));
+    Object.entries(fields).forEach(([name, input]) => input.setAttribute("aria-invalid", String(bad.has(name))));
+    $("#erreurs").replaceChildren();
+    $("#confirmation").replaceChildren();
+
+    if (errors.length) {
+      const list = document.createElement("ul");
+      errors.forEach(([, text]) => { const li = document.createElement("li"); li.textContent = text; list.append(li); });
+      $("#erreurs").append(message("error", "ic-warning", list));
+      fields[errors[0][0]].focus();
+      return;
+    }
+
+    const p = document.createElement("p");
+    p.style.margin = "0";
+    p.textContent = `Merci ! « ${fields.titre.value.trim()} » de ${fields.artiste.value.trim()} est proposé pour l’humeur ${fields.humeur.value}.`;
+    $("#confirmation").append(message("ok", "ic-check", p));
+    form.reset();
+  });
+
+  /* Dès qu'un champ fautif est corrigé, il perd son cadre d'erreur */
+  form.addEventListener("input", (e) => {
+    if (e.target.getAttribute("aria-invalid") === "true") e.target.setAttribute("aria-invalid", "false");
+  });
 
   /* ================= INIT ================= */
   renderSuggestions();
