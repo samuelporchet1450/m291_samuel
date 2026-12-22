@@ -531,9 +531,14 @@ loadData().then(() => {
 
     const p = document.createElement("p");
     p.style.margin = "0";
-    p.textContent = `Merci ! « ${fields.titre.value.trim()} » de ${fields.artiste.value.trim()} est proposé pour l’humeur ${fields.humeur.value}.`;
+    const strong = document.createElement("strong");
+    strong.textContent = "Proposition envoyée. ";
+    p.append(strong, `Merci ! « ${fields.titre.value.trim()} » de ${fields.artiste.value.trim()} est proposé pour l’humeur ${fields.humeur.value}.`);
     $("#confirmation").append(message("ok", "ic-check", p));
     form.reset();
+    /* Test croisé (Mathias) : il ne voyait pas la confirmation et renvoyait.
+       On fait défiler jusqu'au message pour qu'il soit toujours à l'écran. */
+    $("#confirmation").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
   });
 
   /* Dès qu'un champ fautif est corrigé, il perd son cadre d'erreur */

@@ -529,7 +529,8 @@ h1, h2, h3, p { margin: 0; }
 .form-msg ul { margin: 0; padding-left: 18px; }
 .form-msg--error { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .form-msg--error .ico { color: var(--accent); }
-.form-msg--ok { border: 1px solid var(--line); background: var(--surface); }
+.form-msg--ok { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.form-msg--ok .ico { color: var(--accent); }
 
 /* ---------- Survols réservés à la souris ---------- */
 @media (hover: hover) and (pointer: fine) {
