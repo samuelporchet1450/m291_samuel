@@ -80,25 +80,27 @@ Les titres des morceaux et les noms d'artistes affichés sur le site sont invent
 
 ## Journal IA
 
-Outil : Claude (Claude Code). Chaque entrée : le prompt, ce que l'IA a fait, ce que j'ai remarqué en relisant, ce que j'ai corrigé.
+Outil : Claude (Claude Code). Chaque entrée : le prompt, ce que l'IA a fait, le problème trouvé ensuite, la correction et où la retrouver dans le code.
+
+Pour être honnête : ces corrections n'ont pas été tapées à la main par moi. J'ai fait les demandes, j'ai testé le résultat sur le site et j'ai validé les choix, mais le code a été écrit par l'IA.
 
 **1. Sélecteur d'émotion**
 - **Prompt :** « À la place du champ de saisie pour la recherche de musique, tu pourrais faire un sélecteur d'émotion, avec des emoji ou un truc comme ça ? »
-- **Résultat de l'IA :** six cartes d'émotion avec des icônes, et une pastille d'humeur dans la barre du haut.
-- **Ce que j'ai remarqué :** le lien « Toutes les humeurs » passait sur deux lignes, et la recherche avait disparu alors que le cahier des charges en demande une.
-- **Correction :** À COMPLÉTER (ce que tu as changé toi-même, et dans quel fichier).
+- **Résultat de l'IA :** six cartes d'émotion avec des icônes, et une pastille d'humeur dans la barre du haut. La recherche a été retirée.
+- **Problème trouvé :** en relisant le cahier des charges avec l'IA, on a vu qu'une recherche est obligatoire. J'ai décidé de la remettre, à côté du sélecteur.
+- **Correction (faite avec l'IA, à ma demande) :** le champ « Cherche un titre, un artiste ou une humeur » est revenu, combiné avec le filtre d'humeur. Dans le code : `index.html` (formulaire `#search-form`) et `js/app.js` (fonctions `norm` et `matchTrack`).
 
 **2. Égaliseur**
 - **Prompt :** « Tu pourrais déplacer ça (l'égaliseur) dans le player qui s'affiche quand on lance une musique ? »
 - **Résultat de l'IA :** l'égaliseur passe de la page playlist au lecteur du bas, avec une forme différente par morceau.
-- **Ce que j'ai remarqué :** sur un petit téléphone, il n'y avait plus la place pour le titre du morceau.
-- **Correction :** À COMPLÉTER (par exemple : l'égaliseur est caché sous 480 px de large, `css/style.css`).
+- **Problème trouvé :** l'IA a vu en testant que, sur un téléphone de 375 px, il n'y avait pas la place pour le titre, l'égaliseur et les trois boutons.
+- **Correction (faite par l'IA dans la même réponse) :** l'égaliseur est caché sous 480 px de large. Dans le code : `css/style.css`, règle `@media (max-width: 479px)` sur `.player__eq`.
 
 **3. Humeur répétée sur chaque ligne**
 - **Prompt :** « Tu pourrais enlever le [style de musique] répété 5 fois sur chaque ligne, et le mettre une seule fois en haut de la section ? »
 - **Résultat de l'IA :** quand une humeur est choisie, elle s'affiche une fois en haut (« Mélancolie, 5 morceaux ») et disparaît des lignes.
-- **Ce que j'ai remarqué :** la même répétition existait sur la page d'une playlist.
-- **Correction :** À COMPLÉTER (par exemple : la classe `is-one-mood` dans `js/app.js` et `css/style.css`).
+- **Problème trouvé :** l'IA a vu que la même répétition existait sur la page d'une playlist.
+- **Correction (faite par l'IA dans la même réponse) :** la colonne d'humeur est aussi retirée sur la page d'une playlist. Dans le code : la classe `is-one-mood` dans `js/app.js` (fonctions `renderSuggestions` et `showDetail`) et dans `css/style.css`.
 
 ## État du projet
 
@@ -114,7 +116,7 @@ Mis à jour le 22.12.2026.
 | `UX.md` (les cinq parties) | Fait |
 | `TESTS.md` : plan de test, test croisé de Mathias, deux corrections, nouveau test | Fait |
 | Site publié sur mediamatique.ch, avec les deux corrections | À faire |
-| Journal IA : corrections faites à la main | À compléter |
+| Journal IA : trois prompts avec leur correction | Fait |
 | Dossier `release/` | Dernière séance |
 
 ---
