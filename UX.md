@@ -48,12 +48,12 @@ Les mesures de la maquette (note 1) sont dans [`design/tests-utilisateurs.md`](d
 
 ## 4. Ce que le test a changé
 
-À COMPLÉTER après le test croisé (voir [`TESTS.md`](TESTS.md), partie 2).
+Source : test croisé avec Mathias, le 15.12.2026 (voir [`TESTS.md`](TESTS.md), partie 2).
 
-- **Fait observé :** (un fait, pas un avis : « il a cherché le bouton pendant 20 secondes »)
-- **Changement fait à cause de ce fait :**
-- **Commit :** (adresse du commit sur GitHub)
-- **Avant / après :** (une phrase, ou une capture dans `design/iteration/`)
+- **Fait observé :** Mathias a envoyé plusieurs fois son formulaire, parce qu'il n'était pas sûr que sa proposition était partie.
+- **Changement fait à cause de ce fait :** le message de validation est rendu bien visible : la page défile jusqu'à lui après l'envoi.
+- **Commit :** https://github.com/samuelporchet1450/m291_samuel/commit/0c2a0a6
+- **Avant / après :** avant, un petit message discret sous les champs, qui pouvait rester hors de l'écran sur téléphone. Après, la page défile jusqu'à une bulle encadrée en rouge qui commence par « Proposition envoyée » en gras.
 
 ## 5. Ce qui reste faible
 
