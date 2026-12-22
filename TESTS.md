@@ -30,7 +30,7 @@ Résultats obtenus en local le 15.12.2026 (Chrome, 390 px de large). À rejouer 
 
 ## 4. Nouveau test
 
-Les 6 cas de la partie 1, rejoués le 22.12.2026 après les deux corrections (Chrome, 390 px de large).
+Les 6 cas de la partie 1, rejoués le 22.12.2026 après les deux corrections, sur l'adresse en ligne https://sporchet.eleves.mediamatique.ch/m291_samuel/ (Chrome, 390 px de large).
 
 | N° | Avant | Après | OK ? |
 | --- | --- | --- | --- |

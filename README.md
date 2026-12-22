@@ -2,7 +2,7 @@
 
 Pour Noah, 19 ans, apprenti qui écoute de la musique dans le train : trouver en deux gestes une playlist qui colle à son humeur, sans réfléchir à un artiste.
 
-Site : https://À-COMPLÉTER.mediamatique.ch
+Site : https://sporchet.eleves.mediamatique.ch/m291_samuel/
 
 - Dossier design (note 1) : [`design/`](design) · Brief : [`brief.md`](brief.md)
 - Recherche UX : [`UX.md`](UX.md) · Tests : [`TESTS.md`](TESTS.md)
@@ -115,7 +115,7 @@ Mis à jour le 22.12.2026.
 | États chargement, liste vide, erreur | Fait |
 | `UX.md` (les cinq parties) | Fait |
 | `TESTS.md` : plan de test, test croisé de Mathias, deux corrections, nouveau test | Fait |
-| Site publié sur mediamatique.ch, avec les deux corrections | À faire |
+| Site publié sur mediamatique.ch, avec les deux corrections | Fait |
 | Journal IA : trois prompts avec leur correction | Fait |
 | Dossier `release/` | Dernière séance |
 
