@@ -25,16 +25,18 @@ Résultats obtenus en local le 15.12.2026 (Chrome, 390 px de large). À rejouer 
 
 | Problème | Gravité | Commit |
 | --- | --- | --- |
-|Ajouter un message de validation au formulaire |
-| Ajout de vraies musique cliquable |
+| Après l'envoi du formulaire, Mathias n'a pas vu la confirmation et a renvoyé plusieurs fois : le message était discret et pouvait rester hors de l'écran sur téléphone. Correction : la page défile jusqu'au message, qui commence par « Proposition envoyée » en gras, dans un cadre rouge. | Moyenne : la personne ne sait pas si sa proposition est partie | https://github.com/samuelporchet1450/m291_samuel/commit/0c2a0a6 |
+| On pouvait envoyer plusieurs fois la même proposition d'affilée (Mathias l'a fait). Correction : après un envoi réussi, le bouton affiche « Proposition envoyée » et reste désactivé 4 secondes. | Faible : des propositions en double | https://github.com/samuelporchet1450/m291_samuel/commit/e9f4e8c |
 
 ## 4. Nouveau test
 
+Les 6 cas de la partie 1, rejoués le 22.12.2026 après les deux corrections (Chrome, 390 px de large).
+
 | N° | Avant | Après | OK ? |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
-| 6 | | | |
+| 1 | `nuit` : 5 morceaux de Red Line Session, « 5 morceaux » | Identique : 5 morceaux de Red Line Session, « 5 morceaux » | Oui |
+| 2 | `zzzqqq` : « Aucun morceau ne correspond. Essaie nuit, calme ou colère. » | Identique | Oui |
+| 3 | Formulaire vide : trois erreurs dans `#erreurs`, curseur dans « Titre » | Identique | Oui |
+| 4 | Titre `a` : « Le titre doit faire au moins 2 caractères. » | Identique | Oui |
+| 5 | Titre `Ok` : message « Merci ! … » sous les champs, discret, parfois hors de l'écran ; on pouvait renvoyer tout de suite | La page défile jusqu'au message « **Proposition envoyée.** Merci ! … », encadré en rouge ; le bouton affiche « Proposition envoyée » et se bloque 4 secondes, un 2e clic ne renvoie rien | Oui |
+| 6 | `  COLERE ` : 5 morceaux de Colère froide | Identique | Oui |
