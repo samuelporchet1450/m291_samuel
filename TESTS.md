@@ -19,7 +19,7 @@ Résultats obtenus en local le 15.12.2026 (Chrome, 390 px de large). À rejouer 
 - **Date :** 15.12.2026
 - **Tâche :** Va sur mon site redline, tu es fatigué et tu veux relaxer, qu'es-ce qui t'en empêche ?
 - **Observations :** Au formulaire après son entrée, aucune validation. Du  coup il a remis plusieur fois.
-- **Réussite :** Réussi
+- **Réussite :** Réussi en 5 minutes
 
 ## 3. Ce que j'ai corrigé
 

@@ -102,7 +102,7 @@ Outil : Claude (Claude Code). Chaque entrée : le prompt, ce que l'IA a fait, ce
 
 ## État du projet
 
-Mis à jour le 15.12.2026.
+Mis à jour le 22.12.2026.
 
 | Exigence | État |
 | :--- | :--- |
@@ -111,9 +111,10 @@ Mis à jour le 15.12.2026.
 | Formulaire validé, erreurs dans `#erreurs` | Fait |
 | Micro-interactions, lisible à 390 px, icônes SVG | Fait |
 | États chargement, liste vide, erreur | Fait |
-| `UX.md` | Parties 1 à 3 faites, parties 4 et 5 après le test croisé |
-| `TESTS.md` | Plan de test fait, test croisé à faire |
-| Site publié sur mediamatique.ch | À faire |
+| `UX.md` (les cinq parties) | Fait |
+| `TESTS.md` : plan de test, test croisé de Mathias, deux corrections, nouveau test | Fait |
+| Site publié sur mediamatique.ch, avec les deux corrections | À faire |
+| Journal IA : corrections faites à la main | À compléter |
 | Dossier `release/` | Dernière séance |
 
 ---
