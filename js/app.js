@@ -539,6 +539,15 @@ loadData().then(() => {
     /* Test croisé (Mathias) : il ne voyait pas la confirmation et renvoyait.
        On fait défiler jusqu'au message pour qu'il soit toujours à l'écran. */
     $("#confirmation").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
+
+    /* Pas de double envoi : le bouton dit que c'est fait et se bloque 4 secondes */
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
+    submit.textContent = "Proposition envoyée";
+    setTimeout(() => {
+      submit.disabled = false;
+      submit.textContent = "Envoyer la proposition";
+    }, 4000);
   });
 
   /* Dès qu'un champ fautif est corrigé, il perd son cadre d'erreur */
