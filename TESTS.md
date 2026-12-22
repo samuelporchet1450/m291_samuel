@@ -15,18 +15,18 @@ Résultats obtenus en local le 15.12.2026 (Chrome, 390 px de large). À rejouer 
 
 ## 2. Test croisé reçu
 
-- **Camarade :** À COMPLÉTER
-- **Date :** À COMPLÉTER
-- **Tâche :** « Tu es crevé après le travail. Trouve un son calme et lance-le. » (sur l'adresse mediamatique.ch)
-- **Observations :** À COMPLÉTER (des faits : où il a cliqué, combien de temps il a cherché, ce qu'il a dit)
-- **Réussite :** réussie / réussie avec aide / abandonnée, et en combien de minutes
+- **Camarade :** Mathias
+- **Date :** 15.12.2026
+- **Tâche :** Va sur mon site redline, tu es fatigué et tu veux relaxer, qu'es-ce qui t'en empêche ?
+- **Observations :** Au formulaire après son entrée, aucune validation. Du  coup il a remis plusieur fois.
+- **Réussite :** Réussi
 
 ## 3. Ce que j'ai corrigé
 
 | Problème | Gravité | Commit |
 | --- | --- | --- |
-| À COMPLÉTER (problème 1, tiré du test croisé) | | (adresse du commit) |
-| À COMPLÉTER (problème 2) | | (adresse du commit) |
+|Ajouter un message de validation au formulaire |
+| Ajout de vraies musique cliquable |
 
 ## 4. Nouveau test
 
