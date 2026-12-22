@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Architecture de mon app : Red Line</title>
+  <style>
+    @page { size: A4; margin: 14mm 15mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; max-width: 780px; padding: 24px; font: 13px/1.45 system-ui, "Segoe UI", Arial, sans-serif; color: #1c1c1c; }
+    .band { background: #0b6aa2; color: #fff; padding: 5px 10px; font-size: 10px; font-weight: 700; letter-spacing: .25em; }
+    h1 { margin: 10px 0 8px; font-size: 26px; color: #0b6aa2; }
+    h2 { margin: 14px 0 6px; font-size: 15px; color: #0b6aa2; }
+    p { margin: 2px 0; }
+    ul, ol { margin: 4px 0; padding-left: 20px; }
+    li { margin: 2px 0; }
+    code { font: 12px Consolas, monospace; background: #eef2f6; padding: 0 3px; border-radius: 3px; }
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+    .flow span { background: #0b6aa2; color: #fff; padding: 4px 8px; border-radius: 4px; font-weight: 600; font-size: 12px; }
+    .flow b { color: #0b6aa2; }
+    .flow small { display: block; font-weight: 400; font-size: 10.5px; opacity: .9; }
+    table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+    td, th { border: 1px solid #c9d3dc; padding: 3px 6px; vertical-align: top; text-align: left; }
+    th { background: #eef2f6; }
+    .note { font-size: 11.5px; color: #444; }
+    @media print { body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="band">M291 · ÉVALUATION · ENTRETIEN</div>
+  <h1>Architecture de mon app</h1>
+  <p><strong>Nom :</strong> Samuel Porchet</p>
+  <p><strong>Adresse du site :</strong> https://sporchet.eleves.mediamatique.ch/m291_samuel/</p>
+  <p><strong>Repo :</strong> https://github.com/samuelporchet1450/m291_samuel</p>
+
+  <h2>Fichiers (le plan de l’appartement)</h2>
+  <ul>
+    <li><code>index.html</code> sert à : la structure de la page (barre du haut, sélecteur d’humeur, recherche, liste « Pour toi », playlists, artistes, formulaire, page détail, lecteur). Les listes sont vides au départ : le JavaScript les remplit.</li>
+    <li><code>css/style.css</code> sert à : l’apparence (couleurs claires et sombres, police Geist, mise en page mobile d’abord, icônes, animations).</li>
+    <li><code>js/data.js</code> sert à : lire les 3 fichiers JSON avec <code>fetch</code> (fonction <code>loadData()</code>) et les ranger dans <code>PLAYLISTS</code> et <code>ARTISTS</code>.</li>
+    <li><code>js/app.js</code> sert à : afficher les données (lignes de morceaux, pochettes), le filtre d’humeur, la recherche, le formulaire, le lecteur de musique et le routeur (accueil / page détail).</li>
+    <li><code>data.json</code> contient (étiquettes) : 30 fiches de morceaux avec <code>id</code>, <code>titre</code>, <code>artisteId</code>, <code>playlistId</code>, <code>dureeSecondes</code>, <code>bpm</code>, <code>annee</code>, <code>explicite</code>, <code>coupDeCoeur</code>, <code>ecoutes</code>, <code>tags</code>, <code>ajouteLe</code>, <code>audio</code> (fichier, disponible, titre original, auteur).<br>
+      <span class="note">En plus : <code>playlists.json</code> (6 humeurs : titre, humeur, icône, description, image) et <code>artistes.json</code> (6 artistes : nom, genre, image).</span></li>
+  </ul>
+
+  <h2>Trajet des données</h2>
+  <p><code>data.json</code> → <code>fetch</code> → mémoire JS → DOM → écran</p>
+  <div class="flow">
+    <span>data.json</span><b>→</b>
+    <span>fetch<small>loadData() → get(), js/data.js</small></span><b>→</b>
+    <span>mémoire JS<small>PLAYLISTS, ARTISTS, puis ALL_TRACKS</small></span><b>→</b>
+    <span>DOM (cartes)<small>trackRow() dans renderSuggestions(), renderGrids()</small></span><b>→</b>
+    <span>écran</span>
+  </div>
+  <p class="note"><strong>Exemple de fiche suivie :</strong> la fiche <code>"id": 1</code>, <code>"titre": "Another Day, Slowed"</code> est lue par <code>fetch</code>, transformée en objet (<code>titre</code> devient <code>title</code>, <code>dureeSecondes</code> 264 devient « 4:24 ») et rangée dans la playlist <code>red-line</code>. <code>renderSuggestions()</code> la trie (coup de cœur d’abord), <code>trackRow()</code> en fait une ligne HTML, et elle s’affiche en n° 02 dans « Pour toi », avec un cœur. Un clic appelle <code>player.load()</code> et lance le MP3.</p>
+
+  <h2>3 micro-interactions</h2>
+  <ol>
+    <li><strong>Carte d’émotion :</strong> au toucher, elle passe en rouge et son icône se remplit. Elle dit : « ton humeur est prise en compte ».</li>
+    <li><strong>Lecteur :</strong> il glisse depuis le bas, ▶ devient ⏸ et l’égaliseur bouge. Il dit : « la musique joue ».</li>
+    <li><strong>Formulaire :</strong> les erreurs apparaissent en fondu dans <code>#erreurs</code>, le champ fautif est encadré ; après l’envoi, la page défile jusqu’à « Proposition envoyée ». Il dit : « regarde ici ».</li>
+  </ol>
+
+  <h2>Écarts maquette → code</h2>
+  <table>
+    <tr><th>Écran</th><th>Maquette (V3 Mood map)</th><th>Site (V4)</th></tr>
+    <tr><td>Accueil</td><td>Carte à 2 axes, point à glisser</td><td>6 cartes d’émotion : un seul toucher, d’une main dans le train</td></tr>
+    <tr><td>Couleurs</td><td>Papier clair + vert acide</td><td>Rouge Red Line, thème clair ou sombre selon le téléphone</td></tr>
+    <tr><td>Détail playlist</td><td>Mini-carte, BPM moyen</td><td>Pochette, description, nombre de titres, durée</td></tr>
+    <tr><td>Formulaire</td><td>Écran séparé, 6 champs</td><td>En bas de l’accueil, 3 champs</td></tr>
+    <tr><td>Lecteur</td><td>Lecture simulée</td><td>Vraie musique (CC BY) + égaliseur</td></tr>
+  </table>
+
+  <h2>Journal IA : 3 prompts (titres seulement, détail dans le README)</h2>
+  <ol>
+    <li>Remplacer la recherche par un sélecteur d’émotion à icônes</li>
+    <li>Déplacer l’égaliseur dans le lecteur du bas</li>
+    <li>Afficher l’humeur une seule fois en haut de la liste</li>
+  </ol>
+</body>
+</html>
